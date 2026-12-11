@@ -84,6 +84,13 @@ has not loaded yet, not broken files (all links and images return 200 live).
     Final: handoff e6d35d7, round2-v3 46af5df, aan-review ca03b7a, GitHub Pages synced, sl11 md5-checked.
     Versions Alex rejected: v1 (4/10, "boring"), v3 asymmetric ("the previous one was better").
 
+## Done 11 Dec — refinement desk for the new backend
+
+13. Alex's input for the refinement build of Ivaylo's new backend is in (all design cards, design
+    questions, a "build as the mockup" rule, and entries for page width, dropdowns, Filters, Columns,
+    tables). What is left — the live walkthrough of the 11 built pages, then Alex's all clear, plus
+    our own mockup homework — is in **GEN11_REFINEMENT_DESK.md**.
+
 ## Next
 
 - Possible change ahead: the Dealer Login page, now paired with Dealer Home (Alex's ToDo, Nov 23).
