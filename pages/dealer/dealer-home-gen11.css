@@ -92,6 +92,12 @@
 .home-l:hover .home-l__go, .home-l:focus-visible .home-l__go { opacity: 1; transform: none; color: var(--ink-2); }
 .home-l:focus-visible { outline: 2px solid var(--brand); outline-offset: -2px; }
 @media (hover: none) { .home-l__go { opacity: 1; transform: none; } }
+/* Dec 11 — the new backend's "classic" / "staff" tags kept (G-DH-03, Alex: real information), in Gen 11 form.
+   Origin: All Vehicles' neutral tag (.tag--more): 22px, 5px radius, 12 / 600, sentence case, ink-2 on wash with a
+   line edge. It sits on the title line, so the description below keeps the card's full width and is never cut. */
+.home-l__t b:has(.home-tag) { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.home-l__t .home-tag { display: inline-flex; align-items: center; flex: none; height: 22px; padding: 0 8px; border-radius: 5px; font-size: 12px; font-weight: 600; line-height: 1; color: var(--ink-2); background: var(--wash); box-shadow: inset 0 0 0 1px var(--line); }
+.home-l:hover .home-tag { background: var(--sheet); }
 
 @media (max-width: 1279px) {
   .home-board { grid-template-columns: repeat(3, minmax(0, 1fr)); }
