@@ -495,3 +495,23 @@
 /* Nov 18 — no caps on chips (Alex, Oct 13): the lead card's flags (New mail, Unassigned) inherited the base
    .tag's uppercase micro-label; they take All Vehicles' flag chip type instead — 12 / 600, sentence case, 8px inset */
 .exp .veh__tags .tag { text-transform: none; letter-spacing: 0; font-size: 12px; font-weight: 600; padding: 0 8px; }
+
+/* applied-filter chips in the Showing row (homework 12-12): one line, never
+   wraps; when there are more than fit, the strip scrolls sideways */
+.pgr__chips { display: flex; align-items: center; gap: 8px; min-width: 0; flex: 0 1 auto; overflow-x: auto; scrollbar-width: thin; padding: 2px 0; }
+.pgr__chips > * { flex: none; }
+/* the scope line stays one line and a long facet value shortens instead of
+   wrapping the row; the full value is in the chip below and in the menu */
+.sub .scope { flex: none; flex-wrap: nowrap; white-space: nowrap; }
+.sub .facet__v { display: inline-block; max-width: 96px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; vertical-align: bottom; }
+/* under 1366 the row has no room for the sort note; the Sort button right above
+   already says it */
+@media (max-width: 1365px) { .sub .sub__shown { display: none; } }
+
+/* 3rd-party emails / Archived as switches (homework 12-12, as the new backend):
+   the shared .ui-switch, set as one quiet group after the divider; the band's
+   height does not change */
+.cmd .cmd__sws { display: flex; align-items: center; gap: var(--s4); flex: none; padding: 0 var(--s2); }
+.cmd .cmd__sws .ui-switch { min-height: 36px; }
+.cmd .cmd__sws .ui-switch__l { font-size: 14px; font-weight: 500; color: var(--ink-2); }
+.cmd .cmd__sws input:checked ~ .ui-switch__l { color: var(--brand-ink); } /* colour only: a weight change would shift the row */

@@ -404,11 +404,14 @@
     if (S.q) chips.push({ v: '“' + S.q + '”', off: function () { S.q = ''; $('#q').value = ''; } });
 
     var totalN = S.lane === 'search' && !chips.length ? T.all : L.length;
-    $('#scope').innerHTML = '<span class="scope__n">' + LANE_NAME[S.lane] + '</span><span>·</span><span><b>' + nf(totalN) + '</b> leads</span>' +
-      (chips.length
-        ? chips.map(function (c, i) { return '<span class="chip ' + (c.cls || '') + '">' + esc(c.v) + '<button class="chip__x" type="button" data-chip="' + i + '" aria-label="Remove ' + esc(c.v) + '">' + ic('i-x') + '</button></span>'; }).join('') +
-          '<button class="scope__clear" type="button" data-act="clear-all">' + ic('i-broom') + 'Clear all</button>'
-        : '');
+    $('#scope').innerHTML = '<span class="scope__n">' + LANE_NAME[S.lane] + '</span><span>·</span><span><b>' + nf(totalN) + '</b> leads</span>';
+    /* the applied-filter chips live in the "Showing" row above the table, a row
+       that is always there, so adding a filter never pushes the table down
+       (homework 12-12: at 1280 the chips wrapped the facet row, +38px) */
+    var chipsHtml = chips.length
+      ? '<span class="pgr__chips">' + chips.map(function (c, i) { return '<span class="chip ' + (c.cls || '') + '">' + esc(c.v) + '<button class="chip__x" type="button" data-chip="' + i + '" aria-label="Remove ' + esc(c.v) + '">' + ic('i-x') + '</button></span>'; }).join('') +
+        '<button class="scope__clear" type="button" data-act="clear-all">' + ic('i-broom') + 'Clear all</button></span>'
+      : '';
     $('#scope')._chips = chips;
     $('#sub-shown').textContent = S.sort === 'created' && S.dir === 'desc' ? 'newest first' : '';
     $('#head-ctx').textContent = nf(totalN) + ' leads · newest first · Dealer #' + T.dealerId;
@@ -424,7 +427,7 @@
       '<span class="pg">' + pager(S.page, pages) + '</span>' +
       '<label class="pgr__per"><span>Rows</span><select class="sel sel--sm" data-per aria-label="Rows per page">' +
       [50, 100, 250, 500, 1000].map(function (n) { return '<option' + (n === S.per ? ' selected' : '') + '>' + n + '</option>'; }).join('') + '</select></label>';
-    $$('.pgr').forEach(function (el) { el.innerHTML = pgr; });
+    $$('.pgr').forEach(function (el) { el.innerHTML = el.id === 'pg-top' ? pgr.replace('<span class="sp"></span>', chipsHtml + '<span class="sp"></span>') : pgr; });
 
     /* facet values and engaged states */
     $('#status-v').textContent = S.status === 'Any' ? 'any' : S.status;
@@ -582,8 +585,9 @@
       return;
     }
 
-    if ((el = t.closest('[data-act="thirdparty"]'))) { S.thirdParty = !S.thirdParty; el.setAttribute('aria-pressed', S.thirdParty); $('#tp-v').textContent = S.thirdParty ? 'On' : 'Off'; return; }
-    if ((el = t.closest('[data-act="archived"]'))) { S.archived = !S.archived; el.setAttribute('aria-pressed', S.archived); $('#ar-v').textContent = S.archived ? 'Shown' : 'Hidden'; return; }
+    /* the two switches are checkboxes now: their state is the box's own */
+    if ((el = t.closest('input[data-act="thirdparty"]'))) { S.thirdParty = el.checked; return; }
+    if ((el = t.closest('input[data-act="archived"]'))) { S.archived = el.checked; return; }
 
     if ((el = t.closest('[data-assign]'))) {
       Object.keys(S.sel).forEach(function (id) {

@@ -259,6 +259,18 @@
      inside is then the only way to attach one. Set once per lead, so a save
      or a re-render never folds it under the user. */
   var vfFor = null;
+  /* opened for a look (header or Change vehicle…) and left untouched, the fields
+     fold back (homework 12-12); a lead without a vehicle keeps them open, since
+     the search inside is then the only way to attach one */
+  var vfStop = null, vfDirty = false;
+  function vfFoldOff() { if (vfStop) { vfStop(); vfStop = null; } }
+  function vfFoldWatch(trigger) {
+    vfFoldOff(); vfDirty = false;
+    if (!L.car) return;
+    var box = $('.vacc');
+    vfStop = foldWhenLeft(box, trigger, function () { return vfDirty; }, function () { vfStop = null; setVf(false); });
+  }
+  document.addEventListener('input', function (e) { if (e.target.closest && e.target.closest('.vacc')) vfDirty = true; }, true);
   function setVf(open) {
     var sec = $('.vacc'); if (!sec) return;
     sec.classList.toggle('acc--open', open);
@@ -297,19 +309,30 @@
     $$('.form__msg').forEach(function (el) { el.textContent = ''; el.classList.remove('form__msg--bad'); });
   }
 
+  /* Add trade-in (homework 12-12, Alex 11 Dec): the button opens an EMPTY form
+     with Cancel and closes it again on a second click; a form left without a
+     single value folds back on its own when the user moves elsewhere. Keyed by
+     lead, so another lead never inherits an open draft. */
+  var tradeDraft = null, tradeFoldStop = null;
   function renderTrade() {
     var trade = /tradein|consignment/.test(L.type);
+    var draft = !trade && tradeDraft === L.id;
     $('#trade-s').textContent = trade
-      ? (L.type === 'consignment' ? 'consignment' : 'trade-in') + ' submitted with the lead'
-      : 'no trade-in on this lead';
-    $('[data-act="add-trade"]').hidden = trade;
+      ? (L.type === 'consignment' ? 'consignment' : 'trade-in') + (L.trade ? ' saved on this lead' : ' submitted with the lead')
+      : draft ? 'new trade-in, not saved yet' : 'no trade-in on this lead';
+    var addB = $('[data-act="add-trade"]');
+    addB.hidden = trade;
+    addB.setAttribute('aria-expanded', String(draft));
 
-    if (!trade) { $('#trade-b').innerHTML = '<p class="hint">No trade-in on this lead.</p>'; return; }
+    if (!trade && !draft) { $('#trade-b').innerHTML = '<p class="hint">No trade-in on this lead.</p>'; return; }
 
     var fields = [['Year', '2019'], ['Make', 'BMW'], ['Model', 'M4'], ['VIN', ''], ['Mileage', '31,200'],
       ['Body Style', 'Coupe'], ['Trim', 'Competition'], ['Ext. Color', 'Black Sapphire'], ['Int. Color', 'Black'],
       ['Cylinders', '6'], ['Liters', '3.0'], ['Transfer Type', ''], ['Lien Holder', ''],
       ['Estimated Payoff', ''], ['Additional Options', '']];
+    /* a new trade-in starts empty; a saved one shows what was saved */
+    if (draft) fields = fields.map(function (f) { return [f[0], '']; });
+    else if (L.trade) fields = fields.map(function (f) { return [f[0], L.trade[f[0]] || '']; });
 
     $('#trade-b').innerHTML = '<form class="form" id="f-trade" novalidate>'
       + '<div class="grp">'
@@ -322,9 +345,38 @@
       + fields.map(function (f) { var n = 'trade-' + f[0].toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
           return '<label class="f"><span>' + f[0] + '</span><input class="fld" type="text" name="' + n + '" value="' + esc(f[1]) + '"></label>'; }).join('')
       + '</div></div>'
-      + '<div class="form__f"><span class="form__note">Saves the trade-in on this lead</span>'
+      + '<div class="form__f"><span class="form__note">' + (draft ? 'Adds a trade-in to this lead' : 'Saves the trade-in on this lead') + '</span>'
       + '<span class="form__msg" role="status" aria-live="polite"></span>'
+      + (draft ? '<button class="btn btn--sheet" type="button" data-act="trade-cancel">Cancel</button>' : '')
       + '<button class="btn btn--primary" type="submit">Save trade-in</button></div></form>';
+  }
+
+  /* fold-back: while a panel was opened and nothing was typed into it, a click or
+     a Tab anywhere outside folds it again. The trigger toggles it itself, and the
+     Gen 11 select list / date picker (appended to <body>) count as inside. */
+  function foldWhenLeft(box, trigger, dirty, fold) {
+    function out(e) {
+      var t = e.target;
+      if (!t || !t.closest || box.contains(t) || (trigger && trigger.contains(t)) || t.closest('.aan-sl, .aan-dp')) return;
+      if (dirty()) return stop();
+      stop(); fold();
+    }
+    function stop() { document.removeEventListener('pointerdown', out, true); document.removeEventListener('focusin', out, true); }
+    document.addEventListener('pointerdown', out, true);
+    document.addEventListener('focusin', out, true);
+    return stop;
+  }
+  function closeTradeDraft() {
+    if (tradeFoldStop) { tradeFoldStop(); tradeFoldStop = null; }
+    tradeDraft = null; renderTrade(); sizeExtender();
+  }
+  function openTradeDraft() {
+    tradeDraft = L.id; renderTrade(); sizeExtender();
+    var f = $('#f-trade');
+    var first = f && f.querySelector('input.fld'); if (first) first.focus({ preventScroll: true });
+    tradeFoldStop = foldWhenLeft($('#s-trade'), $('[data-act="add-trade"]'),
+      function () { return [].some.call(f.querySelectorAll('input.fld'), function (i) { return i.value.trim(); }); },
+      function () { tradeFoldStop = null; closeTradeDraft(); });
   }
 
   function renderActivity() {
@@ -374,10 +426,30 @@
 
   /* ── Write email (Bill, Nov 10; the live lead's Email tab: To · BCC · Subject · File · message · Send).
         The demo has no mailbox: Send puts the email at the top of this list as sent. ── */
+  /* the message is written in the backend's rich-text editor (homework 12-12; Alex: "text edit tools as
+     Ivaylo has"): CKEditor 4, the same build and buttons as Single Vehicle's Descriptions, mounted the
+     first time the composer opens. Without the CDN the plain field stays. */
+  var MCK = null;
+  function mailEditor() {
+    if (MCK || !window.CKEDITOR) return MCK;
+    CKEDITOR.config.versionCheck = false;
+    /* an email needs the text tools, not the page tools: the full build minus forms, page
+       commands (Save, New Page, PDF, Preview, Print, Templates), embeds and layout blocks */
+    MCK = CKEDITOR.replace('mail-body', { height: 220, language: 'en', removeButtons: 'About,Save,NewPage,ExportPdf,Preview,Print,Templates,'
+      + 'Form,Checkbox,Radio,TextField,Textarea,Select,Button,ImageButton,HiddenField,Flash,Iframe,PageBreak,'
+      + 'Language,BidiLtr,BidiRtl,CreateDiv,ShowBlocks,Smiley,Styles,Anchor,Scayt,SelectAll,Cut,Copy,Paste,PasteFromWord,CopyFormatting' });
+    MCK.on('instanceReady', sizeExtender);
+    return MCK;
+  }
+  function mailText() {
+    if (!MCK) return $('#mail-body').value.trim();
+    var d = document.createElement('div'); d.innerHTML = MCK.getData();
+    return (d.textContent || '').trim();
+  }
   function openMail() {
     var f = $('#f-mail');
-    if (f.hidden) { f.reset(); $('#mail-to').value = L.email || ''; $('#mail-subj').value = L.car ? L.car : ''; $('#mail-file-n').textContent = 'File to attach'; }
-    f.hidden = false; goTo($('#s-emails'));
+    if (f.hidden) { f.reset(); $('#mail-to').value = L.email || ''; $('#mail-subj').value = L.car ? L.car : ''; $('#mail-file-n').textContent = 'File to attach'; if (MCK) MCK.setData(''); }
+    f.hidden = false; mailEditor(); goTo($('#s-emails'));
     setTimeout(function () { $('#mail-subj').focus(); }, 450);
   }
   function closeMail() { $('#f-mail').hidden = true; sizeExtender(); }
@@ -391,7 +463,7 @@
     [to, subj].forEach(function (x) { var bad = !x.value.trim(); x.classList.toggle('fld--bad', bad); if (bad && ok) { x.focus(); ok = false; } });
     if (!ok) return;
     var file = $('#mail-file').files && $('#mail-file').files[0] ? $('#mail-file').files[0].name : '';
-    emails.unshift({ dir: 'OUT', d: fdt(new Date().toISOString()), s: subj.value.trim(), b: $('#mail-body').value.trim() + (file ? '\n\nAttached: ' + file : '') });
+    emails.unshift({ dir: 'OUT', d: fdt(new Date().toISOString()), s: subj.value.trim(), b: mailText() + (file ? '\n\nAttached: ' + file : '') });
     closeMail(); renderEmails(); sizeExtender();
   });
 
@@ -710,15 +782,22 @@
       if (open) { $('#paper-t').textContent = el.dataset.paper; $('#paper-capp').innerHTML = paperHTML(); }
       sizeExtender(); return;
     }
-    if (t.closest('[data-act="vfields"]')) { setVf(!$('.vacc').classList.contains('acc--open')); return; }
+    if (t.closest('[data-act="vfields"]')) {
+      var vOpen = !$('.vacc').classList.contains('acc--open');
+      setVf(vOpen); if (vOpen) vfFoldWatch(t.closest('[data-act="vfields"]')); else vfFoldOff();
+      return;
+    }
     if (t.closest('[data-act="find-veh"]')) {
+      var was = $('.vacc').classList.contains('acc--open');
       setVf(true);
       goTo($('#s-overview'));
       var s = $('#f-vehicle .search--sm input'); if (s) s.focus({ preventScroll: true });
+      if (!was) vfFoldWatch(t.closest('[data-act="find-veh"]'));
       return;
     }
     if (t.closest('[data-act="remove-veh"]')) { L.car = null; L.stock = null; seedDependent(); setVf(true); return; }
-    if (t.closest('[data-act="add-trade"]')) { L.type = 'tradein'; renderTrade(); renderFacts(); sizeExtender(); return; }
+    if (t.closest('[data-act="add-trade"]')) { if (tradeDraft === L.id) closeTradeDraft(); else openTradeDraft(); return; }
+    if (t.closest('[data-act="trade-cancel"]')) { closeTradeDraft(); return; }
 
     if (t.closest('[data-act="wf-discard"]')) { renderWorkflow(); return; }
     if (t.closest('[data-act="wf-save"]')) {
@@ -800,6 +879,26 @@
       L.msg = f.querySelector('[name="message"]').value;
     }
 
+    if (f.id === 'f-trade') {
+      var tv = {};
+      [].forEach.call(f.querySelectorAll('label.f'), function (l) { tv[l.querySelector('span').textContent] = l.querySelector('input').value.trim(); });
+      if (tradeDraft === L.id) {
+        var need = ['Year', 'Make', 'Model'].filter(function (k) { return !tv[k]; });
+        [].forEach.call(f.querySelectorAll('input.fld'), function (x) { x.classList.remove('fld--bad'); });
+        if (need.length) {
+          need.forEach(function (k) { var x = f.querySelector('[name="trade-' + k.toLowerCase() + '"]'); if (x) x.classList.add('fld--bad'); });
+          if (msg) { msg.textContent = 'Enter the year, make and model.'; msg.classList.add('form__msg--bad'); }
+          f.querySelector('[name="trade-' + need[0].toLowerCase() + '"]').focus();
+          return;
+        }
+        var kinds = f.querySelectorAll('[name="trade-kind"]');
+        L.type = kinds[1] && kinds[1].checked ? 'consignment' : 'tradein';
+        if (tradeFoldStop) { tradeFoldStop(); tradeFoldStop = null; }
+        tradeDraft = null;
+      }
+      L.trade = tv;
+    }
+
     if (f.id === 'f-vehicle') {
       L.stock = f.querySelector('[name="stock"]').value.trim() || null;
       var y = f.querySelector('[name="year"]').value.trim(),
@@ -812,7 +911,7 @@
        `renderForms()` clears every `.form__msg` as part of repainting the
        record, so a message set first was wiped in the same tick */
     renderHead(); seedDependent();
-    var after = f.querySelector('.form__msg');
+    var after = (f.id === 'f-trade' ? $('#f-trade') || f : f).querySelector('.form__msg'); /* the trade form is rebuilt by the render */
     if (after) { after.classList.remove('form__msg--bad'); after.textContent = 'Saved.'; }
   });
 

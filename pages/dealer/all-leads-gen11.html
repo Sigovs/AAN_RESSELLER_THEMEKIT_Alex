@@ -11,10 +11,10 @@ try { var t = localStorage.getItem('aan-theme'); if (t === 'light' || t === 'dar
 <!-- The Gen 11 system layer (tokens, surfaces, sticky stack, layer ladder, focus,
      in-flow expansion) is declared once, in the All Vehicles sheet. This page adds
      only what the Lead Desk owns. Same relationship All Leads Gen 10 had to its base. -->
-<link rel="stylesheet" href="all-vehicles-gen11.css?v=20261118-soft">
-<link rel="stylesheet" href="all-leads-gen11.css?v=20261118-left">
-<link rel="stylesheet" href="../_aan-family.css?v=20261118-tbtn">
-<link rel="stylesheet" href="../_aan-components.css?v=20261118-inset">
+<link rel="stylesheet" href="all-vehicles-gen11.css?v=20261212-row">
+<link rel="stylesheet" href="all-leads-gen11.css?v=20261212-chips">
+<link rel="stylesheet" href="../_aan-family.css?v=20261212-w">
+<link rel="stylesheet" href="../_aan-components.css?v=20261212-hw">
 </head>
 <body>
 
@@ -215,8 +215,11 @@ try { var t = localStorage.getItem('aan-theme'); if (t === 'light' || t === 'dar
       <div class="facet"><button class="facet__b" type="button" data-pop="p-sort"><span class="facet__k">Sort</span><span class="facet__v" id="sort-v">Newest first</span><svg class="i"><use href="#i-chev"/></svg></button>
         <div class="pop pop--right mn" id="p-sort"><div class="caps mn__lab">Sort by</div><button class="mn__it mn__it--on" type="button" data-sort="created"><svg class="i"><use href="#i-check"/></svg>Created</button><button class="mn__it" type="button" data-sort="name"><svg class="i"><use href="#i-check"/></svg>Lead</button><button class="mn__it" type="button" data-sort="status"><svg class="i"><use href="#i-check"/></svg>Status</button><button class="mn__it" type="button" data-sort="rep"><svg class="i"><use href="#i-check"/></svg>Assigned</button><button class="mn__it" type="button" data-sort="follow"><svg class="i"><use href="#i-check"/></svg>Follow-up</button><div class="mn__sep"></div><button class="mn__it" type="button" data-dir="asc"><svg class="i"><use href="#i-up"/></svg>Ascending</button><button class="mn__it mn__it--on" type="button" data-dir="desc"><svg class="i"><use href="#i-dn"/></svg>Descending</button></div></div>
       <span class="cmd__div"></span>
-      <button class="facet__b tog" type="button" data-act="thirdparty" aria-pressed="false" title="3rd-party lead emails"><span class="facet__k tog__k">3rd-party emails</span><span class="facet__v tog__v" id="tp-v">Off</span></button>
-      <button class="facet__b tog" type="button" data-act="archived" aria-pressed="false" title="Show archived leads"><span class="facet__k tog__k">Archived</span><span class="facet__v tog__v" id="ar-v">Hidden</span></button>
+      <!-- homework 12-12: switches, as the new backend has them (the shared .ui-switch) -->
+      <div class="cmd__sws">
+        <label class="ui-switch ui-switch--brand" title="3rd-party lead emails"><input type="checkbox" role="switch" data-act="thirdparty"><span class="ui-switch__t"></span><span class="ui-switch__l">3rd-party emails</span></label>
+        <label class="ui-switch ui-switch--brand" title="Show archived leads"><input type="checkbox" role="switch" data-act="archived"><span class="ui-switch__t"></span><span class="ui-switch__l">Archived</span></label>
+      </div>
     </div>
 
     <div class="sub ui-toolbar ui-toolbar--sub">
@@ -276,7 +279,9 @@ try { var t = localStorage.getItem('aan-theme'); if (t === 'light' || t === 'dar
 </div>
 
 <script src="all-leads-gen11.data.js?v=20260930234502"></script>
-<script src="all-leads-gen11.js?v=20261118-tbtn"></script>
+<script src="all-leads-gen11.js?v=20261212-chips"></script>
 <script src="../_aan-tablet.js?v=20261116-wide"></script>
+<script src="../_aan-select.js?v=20261212-sl"></script>
+<script src="../_aan-date.js?v=20261212-dp"></script>
 </body>
 </html>

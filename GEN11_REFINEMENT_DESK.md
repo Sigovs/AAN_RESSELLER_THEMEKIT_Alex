@@ -72,3 +72,13 @@ anything else kept different from the mockup needs Alex's OK first.
    - add the page-width rule to the mockup (`_aan-family.css`) and DESIGN.md once accepted;
    - after any mockup change: rebuild the sl11 zip (Alex uploads) and sync the GitHub Pages preview.
 4. Possibly still on Alex: a logo (if the earlier "logo" item still stands).
+
+## New features, after go-live (December walkthrough)
+
+Same rule as before: not built now, Tony approves after go-live. Earlier lists: October in
+GEN11_REVIEW_TRIAGE.md ("New features, after go-live", also on review-status.html), November in
+GEN11_ROUND2_LOG.md ("New features, after go-live (round 2)"). Merge the three into one at hand-over.
+
+- **Drag to reorder photos on the vehicle page** (Single Vehicle, Alex 11 Dec). The mockup has it as a
+  "Mock addition"; the old system reorders only in Photo Studio. Now: the mockup's Photos design
+  without dragging; reordering stays in Photo Studio.

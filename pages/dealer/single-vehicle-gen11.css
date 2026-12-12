@@ -1498,13 +1498,13 @@ button.prov:hover { text-decoration: underline; }
    reads as "theirs" at a glance; text fields in the grid, switches in one even band. */
 /* framed in the page's panel language (--r-panel, hairline --line), inset
    from the sheet edges; the frame replaces the zone rules above and below */
+/* homework 12-12: a straight full-width band like every other zone (no inset
+   card); the wash alone marks it as the dealer's own */
 .zone.zone--custom {
-  margin: var(--s3) var(--sheet-inset) var(--s4);
-  border-radius: var(--r-panel);
+  margin: 0;
+  border-radius: 0;
   background: var(--wash);
-  box-shadow: inset 0 0 0 1px var(--line);
 }
-.zone--custom + .zone { box-shadow: none; }
 .cfsw { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); column-gap: var(--s4); margin-top: var(--s5); }
 /* custom text fields: wider cells, and the raw column name drops under the
    label instead of beside it, so long names never collide (dense grid) */

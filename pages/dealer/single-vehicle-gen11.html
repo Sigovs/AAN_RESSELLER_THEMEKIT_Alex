@@ -9,9 +9,9 @@
    land this page in a half-dark state at load. Temporary; the dark stage removes it. */
 try { var t = localStorage.getItem('aan-theme'); if (t === 'light' || t === 'dark') document.documentElement.setAttribute('data-theme', t); } catch (e) {}
 var h = location.hash.slice(1).split('&'); if (h.indexOf('dark') >= 0 || h.indexOf('light') >= 0) document.documentElement.setAttribute('data-theme', h.indexOf('dark') >= 0 ? 'dark' : 'light');   /* review hash, applied before the page paints */</script>
-<link rel="stylesheet" href="single-vehicle-gen11.css?v=20261118-dark">
-<link rel="stylesheet" href="../_aan-family.css?v=20261118-tbtn">
-<link rel="stylesheet" href="../_aan-components.css?v=20261118-inset">
+<link rel="stylesheet" href="single-vehicle-gen11.css?v=20261212-hw">
+<link rel="stylesheet" href="../_aan-family.css?v=20261212-w">
+<link rel="stylesheet" href="../_aan-components.css?v=20261212-hw">
 </head>
 <body>
 
@@ -567,11 +567,12 @@ var h = location.hash.slice(1).split('&'); if (h.indexOf('dark') >= 0 || h.index
             <div class="f" data-f="discount"><label class="f__l" for="core-discount">Discount</label><input class="in" id="core-discount" type="text" inputmode="numeric" autocomplete="off"></div>
             <div class="f" data-f="original_price"><label class="f__l" for="core-original_price">Original Price</label><div class="money"><input class="in" id="core-original_price" type="text" inputmode="numeric" autocomplete="off"></div></div> -->
             <div class="f" data-f="location"><label class="f__l" for="core-location">Location</label><select class="sel" id="core-location" data-opt="location"></select></div>
-            <!-- removed (Bill, Nov 6): Model Number "Not needed ... Not Used for any dealers"; Body Code "not used for any dealers";
-                 Add Options "used by the vin decoding so it is covered above in the options"; Zero Down "no dealers use this field"
+            <!-- back (Alex, Dec 11: keep as the new backend builds them, next to Location; they had been taken out
+                 on Bill's Nov 6 note "not used for any dealers"). Zero Down stays out: "no dealers use this field". -->
             <div class="f" data-f="modelnumber"><label class="f__l" for="core-modelnumber">Model Number</label><input class="in" id="core-modelnumber" type="text" autocomplete="off"></div>
             <div class="f" data-f="bodyCode"><label class="f__l" for="core-bodyCode">Body Code</label><input class="in" id="core-bodyCode" type="text" autocomplete="off"></div>
             <div class="f f--w2" data-f="add_options"><label class="f__l" for="core-add_options">Add Options</label><input class="in" id="core-add_options" type="text" autocomplete="off"></div>
+            <!-- removed (Bill, Nov 6): Zero Down "no dealers use this field"
             <div class="swrow" style="align-self:end;box-shadow:none">
               <span class="swrow__x"><b>Zero Down</b></span>
               <label class="sw"><input type="checkbox" id="core-zero_down" data-sw="zero_down" aria-label="Zero Down"><span class="sw__t"></span></label>
@@ -642,5 +643,6 @@ var h = location.hash.slice(1).split('&'); if (h.indexOf('dark') >= 0 || h.index
 <script src="single-vehicle-gen11.data.js?v=20261115-r2d"></script>
 <script src="single-vehicle-gen11.js?v=20261118-live"></script>
 <script src="../_aan-tablet.js?v=20261116-wide"></script>
+<script src="../_aan-select.js?v=20261212-sl"></script>
 </body>
 </html>

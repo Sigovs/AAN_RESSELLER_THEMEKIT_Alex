@@ -4022,3 +4022,18 @@ body:has(#iebar:not([hidden])) { padding-bottom: 88px; }
    not on .app, so starting the close restyles the dock alone and its first frame is never late */
 .app .dock.dock--closing { opacity: 0; transform: translateX(16px); visibility: visible; transition: opacity var(--dur2) var(--ease-io), transform var(--dur2) var(--ease-io); pointer-events: none; }
 @media (prefers-reduced-motion: reduce) { .app .dock { transition: none; transform: none; } }
+
+/* ── homework 12-12 · the selected row reads as one band ───────────────────
+   (1) The optional columns (VIN, Engine, Transmission… shown from ~1900 up)
+       kept their light-row inks on the dark selected row: the VIN at --ink-2
+       and the "—" at --ink-4 were near-invisible (Alex, seen on v3 at 2560).
+   (2) The Listing cell drew its own wash on hover and a lighter patch on the
+       selected row, breaking both bands; the column tint is gone at rest
+       already (above), so it follows the row in every state. */
+.row.open .mono-c, .row.open .num-c, .row.open .clip-c, .row.open .yn { color: rgba(255, 255, 255, .88); }
+.row.open .nd { color: rgba(255, 255, 255, .6); }
+.row.open .yn--ok { color: #b9f0d2; }
+.row.open .yn--bad { color: #ffc7bf; }
+.row.open .yn--warn { color: #f2b860; } /* the dark theme's --signal, made for dark surfaces */
+.row:hover .tags, .row.open .tags, .row.open:hover .tags,
+[data-aan-dark][data-theme="dark"] .row .tags { background: none; }

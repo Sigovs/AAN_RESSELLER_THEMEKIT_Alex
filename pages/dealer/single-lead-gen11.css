@@ -1164,3 +1164,15 @@
   .cmd.cmd--sec .secnav.secnav--l { -webkit-mask-image: linear-gradient(to right, transparent, #000 32px); mask-image: linear-gradient(to right, transparent, #000 32px); }
   .cmd.cmd--sec .secnav.secnav--l.secnav--r { -webkit-mask-image: linear-gradient(to right, transparent, #000 32px, #000 calc(100% - 32px), transparent); mask-image: linear-gradient(to right, transparent, #000 32px, #000 calc(100% - 32px), transparent); }
 }
+
+/* Vehicle fields: ten fields, no orphan (homework 12-12). Ext. Color stood alone
+   on a third row (5 columns, VIN spanning 2 = 11 cells), and at 1280 with the
+   Workflow dock open the 3-column grid left holes. A VIN needs 138px of text and
+   a fifth of the row gives it 132, so this form runs on four columns with the VIN
+   across three: Stock Type Year Make / Model VIN / Mileage Price Int Ext. Three
+   full rows, as many as before; at three columns the next field back-fills. */
+#f-vehicle .grid--5 { grid-template-columns: repeat(4, minmax(0, 1fr)); grid-auto-flow: row dense; }
+#f-vehicle .grid .f--wide { grid-column: span 3; }
+@media (max-width: 1300px) {
+  .app.dock-open #f-vehicle .grid--5 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
