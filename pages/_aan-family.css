@@ -904,3 +904,11 @@ html[data-theme="dark"] .deck .tile--on .tile__k, html[data-theme="dark"] .deck 
 html[data-theme="dark"] .tsec__n { color: var(--ground); }
 /* dark only: the staff bar's icon buttons hover with 72% white — a white flash in dark; they take the wash */
 html[data-theme="dark"] .tbtn:hover { background: var(--wash); color: var(--ink); }
+
+/* ── 11z · page width (homework 12-12) ───────────────────────────────────────
+   Up to 1920 the page runs full width with its 16px edge. Above 1920 it stops
+   at 1920 and centres; the fixed save bar keeps its actions on the page edge. */
+@media (min-width: 1921px) {
+  .app { max-width: 1920px; margin-inline: auto; }
+  .savebar { padding-inline: calc((100% - 1920px) / 2 + var(--gutter, 16px) + 8px); }
+}

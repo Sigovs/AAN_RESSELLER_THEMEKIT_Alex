@@ -380,6 +380,7 @@
     var btn = b.getBoundingClientRect();
     var w = Math.round(p.getBoundingClientRect().width);
     var natural = p.scrollHeight;
+    var listBox = list ? list.getBoundingClientRect().height : 0; /* before the panel is capped below */
 
     var below = window.innerHeight - btn.bottom - GAP - EDGE;
     var above = btn.top - GAP - TOPLIMIT;
@@ -394,7 +395,11 @@
     if (natural > room) {
       p.style.maxHeight = room + 'px';
       if (list) {
-        var fixed = natural - list.scrollHeight;
+        /* head + foot = the panel minus the list's own box, measured before the
+           cap (homework 12-12): the list is a fixed-height grid whose columns
+           scroll, so scrollHeight gave its content, and measured after the cap
+           it was already squeezed; either way it fell to its 72px floor */
+        var fixed = natural - listBox;
         list.style.maxHeight = Math.max(72, room - fixed) + 'px';
         list.style.overflowY = 'auto';
       }

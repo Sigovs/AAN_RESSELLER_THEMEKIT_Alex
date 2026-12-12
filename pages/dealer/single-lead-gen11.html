@@ -8,10 +8,10 @@
    cannot land this one in a half-dark state. Only an explicit `light` is honoured. */
 try { var t = localStorage.getItem('aan-theme'); if (t === 'light' || t === 'dark') document.documentElement.setAttribute('data-theme', t); } catch (e) {}
 var h = location.hash.slice(1).split('&'); if (h.indexOf('dark') >= 0 || h.indexOf('light') >= 0) document.documentElement.setAttribute('data-theme', h.indexOf('dark') >= 0 ? 'dark' : 'light');   /* review hash, applied before the page paints */</script>
-<link rel="stylesheet" href="all-vehicles-gen11.css?v=20261118-soft">
-<link rel="stylesheet" href="single-lead-gen11.css?v=20261118-ds">
-<link rel="stylesheet" href="../_aan-family.css?v=20261118-tbtn">
-<link rel="stylesheet" href="../_aan-components.css?v=20261118-inset">
+<link rel="stylesheet" href="all-vehicles-gen11.css?v=20261212-row">
+<link rel="stylesheet" href="single-lead-gen11.css?v=20261212-vf">
+<link rel="stylesheet" href="../_aan-family.css?v=20261212-w">
+<link rel="stylesheet" href="../_aan-components.css?v=20261212-hw">
 </head>
 <body>
 
@@ -364,7 +364,9 @@ var h = location.hash.slice(1).split('&'); if (h.indexOf('dark') >= 0 || h.index
               <label class="f"><span>Email To</span><input class="fld" type="email" name="send_to" id="mail-to"></label>
               <label class="f"><span>BCC</span><input class="fld" type="email" name="bcc_address"></label>
               <label class="f mailc__w"><span>Subject</span><input class="fld" type="text" name="subject" id="mail-subj"></label>
-              <label class="f mailc__w"><span>Message</span><textarea class="fld" name="email_text" id="mail-body" rows="6"></textarea></label>
+              <!-- the message in the backend's rich-text editor (CKEditor 4, as Single Vehicle's Descriptions; homework 12-12).
+                   A div, not a label: a label around the editor would hand every click inside it back to the hidden textarea. -->
+              <div class="f mailc__w aan-rte"><span id="mail-body-l">Message</span><textarea class="fld" name="email_text" id="mail-body" rows="6" aria-labelledby="mail-body-l"></textarea></div>
             </div>
             <div class="mailc__f">
               <label class="btn btn--sheet btn--sm mailc__file"><input type="file" name="upfile0" id="mail-file"><svg class="i"><use href="#i-plus"/></svg> <span id="mail-file-n">File to attach</span></label>
@@ -467,7 +469,11 @@ var h = location.hash.slice(1).split('&'); if (h.indexOf('dark') >= 0 || h.index
 
 <script src="all-vehicles-gen11.data.js?v=20260930234502"></script>
 <script src="all-leads-gen10.data.js?v=20260930234502"></script>
-<script src="single-lead-gen11.js?v=20261118-live"></script>
+<!-- the email editor: CKEditor 4, full preset, the same build as Single Vehicle's Descriptions -->
+<script src="https://cdn.ckeditor.com/4.22.1/full/ckeditor.js"></script>
+<script src="single-lead-gen11.js?v=20261212-rte"></script>
 <script src="../_aan-tablet.js?v=20261116-wide"></script>
+<script src="../_aan-select.js?v=20261212-sl"></script>
+<script src="../_aan-date.js?v=20261212-dp"></script>
 </body>
 </html>
