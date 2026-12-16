@@ -4353,7 +4353,8 @@ body:has(#iebar:not([hidden])) { padding-bottom: 88px; }
 .focal .focal__main .lanes > .lane b { margin-left: 5px; font-size: 12.5px; font-weight: 600; color: inherit; opacity: .78; }
 .focal .focal__main .lanes > .lane--on b { opacity: 1; }
 @container lot (max-width: 419.98px) { .focal .focal__main .lanes > .lane b { display: none; } }
-@container lot (min-width: 420px) { .focal .focal__main .lanes > .lane { padding: 0 6px; } .focal .focal__main .lanes > .lane b { display: inline; margin-left: 4px; } }
+/* name and count read as one pair: 4px inside a tab, 18px between tabs (it was 10 inside, 8 between — "359 Sold" paired wrong) */
+@container lot (min-width: 420px) { .focal .focal__main .lanes > .lane { padding: 0 8px; gap: 0; } .focal .focal__main .lanes > .lane b { display: inline; margin-left: 4px; } }
 /* the page line reads as live: plain 14px ink-3, not the caps label style */
 .head .head__ctx#head-ctx { margin-left: var(--s3); font-size: 14px; font-weight: 400; letter-spacing: 0; text-transform: none; color: var(--ink-3); }
 /* One board height on every lane (Dec 15): Value no longer holds the height (its totals are gone), so the row is
