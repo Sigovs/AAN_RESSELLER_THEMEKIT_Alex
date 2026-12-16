@@ -30,6 +30,7 @@ check passes. Do not add fields, records or features that are not listed here.
 - R4. Respect `prefers-reduced-motion: reduce`: state changes stay, movement goes.
 - R5. Functional text ≥ 14px; contrast AA.
 - R6. Livewire: an update must not re-render an open popover/accordion (use `wire:ignore.self`, open state in Alpine); animations run client-side after the update.
+- R7. Every figure that can change (board, Age mix, Needs attention, lane tabs, Insights bars, filter counts, Value) is set `font-variant-numeric: tabular-nums` and sits right-aligned (or centred, Insights bars) in a slot sized by R1 — so a count-up or a lane switch never moves the text beside it. The mockup CSS sets this on every such selector; copy it, don't skip it.
 
 ---
 
@@ -70,7 +71,7 @@ Accept:
 
 ## T4. Lane tabs with counts
 
-Change: tabs show `Name count` (`Available 359`) — count 12.5px 600, 78% opacity (100% on the chosen tab), 4px from the name; tab padding `0 8px` (18px text-to-text between tabs). Show counts only when the Lot content box is ≥ 420px wide; below that, names only and the count in `title`.
+Change: tabs show `Name count` (`Available 359`) — count 12.5px 600, 78% opacity (100% on the chosen tab), 4px from the name; tab padding `0 8px` (18px text-to-text between tabs). Show counts only when the Lot content box is ≥ 420px wide; below that, names only and the count in `title`. The 12.5px count is the one named exception to R5: it repeats the hero figure and the list header, and at 14px the five tabs no longer fit the Lot card at 1280.
 
 Accept:
 - [ ] At 1920 the track fits on one row with counts; at 1440 names only, no overflow.
