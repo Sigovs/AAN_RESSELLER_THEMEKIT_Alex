@@ -1504,7 +1504,12 @@
     if ((el = t.closest('.acc__h'))) { var sec = el.closest('.acc'), key = sec.dataset.acc; S.acc[key] = !sec.classList.contains('acc--open'); setAccOpen(sec, S.acc[key]); return; }
     if ((el = t.closest('[data-act="theme"]'))) { setTheme(document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark', true); return; }
     if ((el = t.closest('[data-act="insights-close"]'))) { setIns(false, true); var ib = $('.insbtn'); if (ib) ib.focus(); return; }
-    if ((el = t.closest('[data-act="insights"]'))) { setIns(el.getAttribute('aria-expanded') !== 'true', true); return; }
+    if ((el = t.closest('[data-act="insights"]'))) {
+      var opening = el.getAttribute('aria-expanded') !== 'true'; setIns(opening, true);
+      /* on a phone the panel opens four cards below the button: take the reader down to it (Alex, Dec 16) */
+      if (opening && window.matchMedia('(max-width: 760px)').matches) requestAnimationFrame(function () { var ins = $('#ins'); if (ins) ins.scrollIntoView({ behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' }); });
+      return;
+    }
     if ((el = t.closest('[data-act="ins-makes"]'))) { S.acc['f-make'] = true; S.allMakes = true; showFilters(); return; }
     if ((el = t.closest('[data-act="filters"]'))) { if (S.dock === 'filters') closeDock(); else showFilters(); return; }
     if ((el = t.closest('[data-act="close"]'))) { closeDock(); return; }

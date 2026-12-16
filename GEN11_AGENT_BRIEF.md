@@ -149,6 +149,7 @@ Change (mockup CSS block "MOBILE · Dec 16", JS `view` default):
 - Page line stays visible (it is the result count), on its own line under the title; action buttons wrap.
 - Lot card: Age mix moves under the lane tabs (rule above it, radius `0 0 16px 16px`). Needs attention: one tile per row. Insights: the four columns stack with a rule between; By decade stays a 7-bar chart.
 - List toolbar and pager wrap; list opens in card view on a phone unless the user chose a view before.
+- Tapping Insights on a phone opens the panel and scrolls it to the top of the screen (smooth, 12px margin; instant under reduced motion). Closing returns focus — and the screen — to the Insights button. Desktop does not scroll.
 
 Accept:
 - [ ] At 390 and 360: no page sideways scroll on Available, Sold, Staging, Insights open, Filters open; no text clipped by a card edge.

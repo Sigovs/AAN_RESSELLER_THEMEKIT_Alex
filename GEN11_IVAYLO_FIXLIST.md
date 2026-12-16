@@ -399,3 +399,5 @@ Alex: "na mobiljnom vospolzovalsja bi stacking — razbil bi boxes i polozhil on
 Before: at 390 the platform menu ran 240px off the right edge (page 629px wide), the menu covered the title, and the Lot, Value and Needs attention cards clipped their figures.
 
 Now (≤ 760px, CSS block "MOBILE · Dec 16"): every box full width in reading order — top bar (three rows, not pinned) → page line → Lot → Age mix → Value → Needs attention (one tile per row) → Insights (columns stacked) → list (cards by default). No sideways scroll at 390 or 360 on Available, Sold, Staging, Insights or Filters; desktop 1024–1920 unchanged. Brief task T11.
+
+Tapping Insights on a phone takes the reader down to the panel it opens (smooth scroll, instant under reduced motion); desktop does not scroll.
