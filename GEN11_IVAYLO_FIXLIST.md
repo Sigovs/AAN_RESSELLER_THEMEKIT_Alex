@@ -10,6 +10,8 @@ match the live dealer's figures. Started 2026-12-15.
 
 ## 1. A count is shown in one place only, never repeated on the lane buttons  · Alex, 2026-12-15
 
+> **Superseded by item 20 (Dec 15):** the lane tabs carry their counts, as live.
+
 - **Было (live, #277):** the Lot card states the same number three times — hero `13,812`,
   `of 13,812 on file`, and the button `All 13,812`; every lane button carries its count
   (`Available 334 · Sold 13,457 · Pending 0 · Staging 21`).
@@ -20,6 +22,8 @@ match the live dealer's figures. Started 2026-12-15.
   `every status, all rooftops` — never the same figure again).
 
 ## 2. The board never changes size — not between lanes, not at zero
+
+> **Partly superseded:** figures print in full (items 7, 20) — Value `$1,492,718,300`, counts `6,551`; the board height of record is 258px (item 20). Every box at zero still stands.
 
 - **Было (live):** Sold and All wrap `$303,253,844` in Value, the list moves 12px; on an empty lane
   (#873 Pending 0, Staging 0) Age mix and Value are not rendered, Needs attention shrinks to a
@@ -33,6 +37,8 @@ match the live dealer's figures. Started 2026-12-15.
   pending appear here").
 
 ## 3. Staging = drafts
+
+> **Updated by item 20 (Dec 15):** Alex asked for Staging to be simulated like Pending — 11 of 16 demo drafts carry year / make / model, so Top makes and By decade show. Price and photos stay empty, as live.
 
 - **Было (live, #277 21 · #850 11 · #300 1 — every one a stock number only):** `0` in Year and
   Mileage, empty Make/Model/Trim/Color, chip `STAGING` in capitals, Average price row hidden in
@@ -182,6 +188,8 @@ pointer is over it, so hover never hides what is selected. Every tooltip uses th
   on All Leads) — the chevron now follows the label on every page.
 
 ## 8. Insights: chosen and not chosen  · Alex, 2026-12-15
+
+> **Updated by items 14 and 19:** bars not chosen are `--brand-soft`; “All N makes” is gone.
 
 - **Стало (mockup):** a bar is a filter. Once a column has a chosen bar, the bars not chosen step back:
   label and count ink-4 (the lightest text that still holds AA, 4.8:1), bar brand 18%; the chosen keep
