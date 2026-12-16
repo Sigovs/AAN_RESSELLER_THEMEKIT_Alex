@@ -952,7 +952,8 @@
 @media (max-width: 1300px) {
   .app.dock-open .grid--5 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .app.dock-open .mail__h,
-  .app.dock-open .em { grid-template-columns: 52px minmax(0, 1fr) 0px 112px 24px; }
+  .app.dock-open .em { grid-template-columns: 52px minmax(0, 1fr) 124px 24px; }   /* 4 tracks, Dec 15: the hidden "to" column leaves the grid, so a 0px third track
+     put the date into 0px and ran it over the chevron (clearance check, 1280). Date 124: "09/09/2026 13:39" is 102 + air */
   .app.dock-open .em__w, .app.dock-open .mail__h > span:nth-child(3) { display: none; }
 }
 

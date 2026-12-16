@@ -47,6 +47,28 @@
     '19953': 8450, '1X289324 JJ': 12980, '20171': 286300, '20536': null, '20834E': 6120, '21577C': 71400, '21790': 58900,
     '21814': 131700, '21834': null, '21848': 92300 };
   V.forEach(function (v) { v.mi = MILES.hasOwnProperty(v.s) ? MILES[v.s] : null; });
+  /* Staging = drafts (Dec 15, read off the new backend at three dealers: 33 Staging
+     records, every one a stock number and nothing else — no year, make, model,
+     price or photos). A draft is a reserved stock number waiting to be filled in,
+     not a sale status. So the Staging lane lists its own rows: stock and the day
+     it was created; every vehicle field reads "—" (never 0 — "year 0" and
+     "0 miles" read as data); flagged No price and No photos. The age spread is
+     what matters on drafts: old ones are to be completed or deleted.
+     Demo stock numbers, ours. */
+  var DRAFTS = [['22104', 4], ['22187C', 11], ['22231', 19], ['22340 TP', 27], ['22415', 38], ['22468E', 52], ['22502', 74],
+    ['22577', 120], ['22613C', 160], ['22690', 210], ['22744 MS', 300], ['22801', 410], ['22856', 520], ['22910C', 640], ['22963', 790], ['23018', 900]]
+    .map(function (x, i) { return { id: 'd' + i, draft: true, s: x[0], d: x[1], vin: '', y: null, mk: '', md: '', tr: '', c: '', hx: 'transparent', mi: null, p: null, ph: 0, t: null, f: ['No price', 'No photos'] }; });
+  /* Pending (Dec 15): the new backend's Pending lane is 0 at every one of 270 dealers checked — a sale
+     pending is kept today as a flag on an Available car (#1025: 94, #178: 38). The mockup still shows the
+     lane populated, so it is designed, not left blank: six sample cars whose sale is pending (deposit
+     taken, deal not closed), status chip Pending. The Listing column drops the Pending flag — the status
+     already says it. Demo. */
+  var PEND = [1, 2, 7, 11, 12, 15].map(function (k, i) {
+    var v = V[k], o = {}; for (var x in v) o[x] = v[x];
+    o.id = 'p' + i; o.st = 'Pending'; o.f = v.f.filter(function (t) { return t !== 'Pending'; }); o.d = [3, 6, 9, 14, 21, 33][i];
+    return o;
+  });
+  function rowsOf(l) { return l === 'Staging' ? DRAFTS : l === 'Pending' ? PEND : V; }
 
   var S = {
     sort: 'days', dir: 'asc', per: 100, page: 1, attn: {}, age: null, lane: 'Available', dock: null, cur: null, fq: '', allMakes: false, q: '',
@@ -92,10 +114,10 @@
     { id: 'year',    label: 'Year',      grp: 'Vehicle', sort: 'year', track: { lg: 58, sm: 58, dock: 56, dockSm: 56 } }   /* 46/42/40/40 until Nov 17: room for its swap icon (#61) */,
     { id: 'make',    label: 'Make',      grp: 'Vehicle', sort: 'make', track: { lg: 104, sm: 92, dock: 86, dockSm: 76 } },   /* dockSm 84 until Nov 17 (#61: Year's swap icon) */
     { id: 'model',   label: 'Model',     grp: 'Vehicle', sort: 'model', track: { lg: 100, sm: 88, dock: 80, dockSm: 80 }, grow: 6 },
-    { id: 'trim',    label: 'Trim',      grp: 'Vehicle', sort: 'trim', cls: 'c-trim', dockOff: true, track: { lg: 84, sm: 88 }, grow: 1 },
+    { id: 'trim',    label: 'Trim',      grp: 'Vehicle', sort: 'trim', cls: 'c-trim', dockOff: true, track: { lg: 84, sm: 64 }, grow: 1 },   /* sm 88 until Dec 15: 24px to Price (it truncates anyway, and grows when a column is hidden) */
     { id: 'colour',  label: 'Color',     grp: 'Vehicle', sort: 'colour', cls: 'c-ext', dockOff: true, track: { lg: 92, sm: 80 }, grow: 1 },   /* sm 84 until Nov 18 (the 1280 fit, see Status); the head needs 67 */
     { id: 'miles',   label: 'Mileage',   grp: 'Vehicle', sort: 'miles', cls: 'c-miles', dockOff: true, track: { lg: 96, sm: 80 } },
-    { id: 'price',   label: 'Price',     grp: 'Pricing', sort: 'price', cls: 'c-price', track: { lg: 118, sm: 84, dock: 80, dockSm: 76 } },
+    { id: 'price',   label: 'Price',     grp: 'Pricing', sort: 'price', cls: 'c-price', track: { lg: 118, sm: 108, dock: 108, dockSm: 108 } },   /* reserved, Dec 15: "$9,999,999" is 88px + 8 air + 12 inset. Was sm 84 / dock 80 / dockSm 76 — "$1,099,500" ran into Listing */
     { id: 'health',  label: 'Listing',    grp: 'Listing & feeds', sort: 'issues', cls: 'c-health', tip: 'Formerly “Missing items”', track: { lg: 246, sm: 124, dock: 120, dockSm: 112 } },   /* dockSm 116 until Nov 17: 4px to Actions */
     { id: 'age',     label: 'Added',     grp: 'Dates', sort: 'days', track: { lg: 104, sm: 86, dock: 96, dockSm: 84 } },   /* dockSm 92 until Nov 17: 8px to Actions. sm 96 until Nov 18 (with Status: the 1280 row fits the card); the head with its swap needs 81 */
     /* ── optional columns (Bill, AV note 36: "all possible columns") ──────
@@ -487,19 +509,33 @@
     var hit = (G[g] || []).filter(function (x) { return x[0] === key; })[0];
     return hit ? hit[1] : key;
   }
-  function byId(id) { return V.filter(function (x) { return x.id === id; })[0]; }
+  function byId(id) { return V.concat(DRAFTS, PEND).filter(function (x) { return x.id === id; })[0]; }
 
   /* the lane's own size, read from its button (Pending is 0, Sold 13,212 …);
      the sample cars stand in for every non-empty lane, an empty lane is empty
      (Matthew: "Pending has 0 vehicles … but displays all of the available ones") */
-  function laneTotal() { var b = $('[data-lane="' + S.lane + '"] b'); var n = b ? parseInt(b.textContent.replace(/[^0-9]/g, ''), 10) : 359; return isNaN(n) ? 359 : n; }
+  /* `#…&empty` (Dec 15, for the developers): every lane but All shows itself empty, so the zero state
+     — the board whole, zeros in place, Insights and the list holding their places — can be seen on any
+     lane. The new backend collapses the board on an empty lane (#873, Pending 0); this is what it should do. */
+  S.empty = /(^|[#&])empty(&|$)/.test(location.hash);
+  function laneTotal() { if (S.empty && S.lane !== 'All') return 0; var b = $('[data-lane="' + S.lane + '"] b'); var n = b ? parseInt(b.textContent.replace(/[^0-9]/g, ''), 10) : 359; return isNaN(n) ? 359 : n; }
+  /* the list is empty because of the filters, not the lane: a designed state, one height with the lane's own zero.
+     On Staging it says why (Alex, Dec 15, from the live #277 ?sold=STAGING&makes[0]=BMW…): a draft has no make,
+     year or price until it is completed, so a filter on vehicle details can never find one */
+  function noMatch() {
+    var on = Object.keys(S.f).map(function (g) { var k = sel(g); return k.length ? GL[g] + ' ' + k.map(function (x) { return labelOf(g, x); }).join(' or ') : ''; }).filter(Boolean);
+    if (S.q) on.unshift('“' + S.q + '”');
+    var n = laneTotal(), what = on.length ? on.join(' · ') : 'these filters';
+    if (S.lane === 'Staging') return '<div class="empty empty--lane empty--filt"><b>No drafts match ' + esc(what) + '</b><span>A draft has no make, year or price until it is completed, so a filter on vehicle details never finds one. Search finds a draft by its stock number.</span><button class="btn btn--sm btn--sheet" type="button" data-act="clear-all">Show all ' + n + ' ' + (n === 1 ? 'draft' : 'drafts') + '</button></div>';
+    return '<div class="empty empty--lane empty--filt"><b>No vehicles match ' + esc(what) + '</b><span>Nothing in ' + esc(S.lane === 'All' ? 'the inventory' : S.lane) + ' fits every filter at once. Remove one, or start again.</span><button class="btn btn--sm btn--sheet" type="button" data-act="clear-all">Clear all filters</button></div>';
+  }
   function list() {
     var mk = sel('make'), yb = sel('year'), pb = sel('price');
     if (laneTotal() === 0) return [];
     /* "Find a vehicle" (Karen, AV note 35): every word must match somewhere in
        stock, VIN, year, make, model, trim or color — "2019 porsche" narrows */
     var words = S.q.toLowerCase().split(/\s+/).filter(Boolean);
-    return V.filter(function (v) {
+    return rowsOf(S.lane).filter(function (v) {
       if (words.length) {
         var hay = [v.s, v.vin, v.y, v.mk, v.md, v.tr, v.c].join(' ').toLowerCase();
         for (var w = 0; w < words.length; w++) if (hay.indexOf(words[w]) < 0) return false;
@@ -548,8 +584,26 @@
   function kfmt(n) { if (n < 1000) return '$' + nf(n); var k = (n / 1000).toFixed(1); return '$' + k.replace(/\.0$/, '') + 'K'; }
   /* The row builds every cell, then emits the ones the model says are visible
      — in the model's order, so header and row can never drift apart. */
+  function statChip() {
+    var l = S.lane, c = l === 'Sold' ? 'sold' : l === 'Staging' ? 'staging' : l === 'Pending' ? 'pending' : 'ok';
+    return '<span class="stat stat--' + c + '">' + (l === 'All' ? 'Available' : esc(l)) + '</span>';
+  }
+  var DASH = function (t) { return '<div class="nd" title="' + t + '">—</div>'; };
   function rowCells(v) {
     var b = band(v.d), max = oneChip() ? 1 : 2, tags = v.f.slice(0, max), rest = v.f.length - tags.length;
+    if (v.draft) return {
+      thumb: '<span class="th th--none" title="No photos uploaded">' + ic('i-cam-off') + '</span>',
+      stock: '<div class="stk"><span class="stk__l"><a class="stock" href="' + EDITOR + '" data-stop title="Complete this listing in the vehicle editor">' + esc(v.s) + '</a></span><span class="stk__vin stk__vin--none">No VIN yet</span></div>',
+      year: DASH('Year not set'), make: DASH('Make not set'),
+      model: '<div class="md md--draft" title="Draft — vehicle details are not filled in yet">Details not set</div>',
+      trim: DASH('Trim not set'), colour: DASH('Color not set'),
+      miles: '<div class="mil mil--none" title="Mileage not set">—</div>',
+      price: '<div class="price price--none" aria-label="No price">—</div>',
+      status: '<div class="st"><span class="stat stat--staging">Staging</span></div>',
+      health: '<div class="tags">' + tags.map(tag).join('') + (rest > 0 ? '<span class="tag tag--more">+' + rest + '</span>' : '') + '</div>',
+      age: '<div class="added age--' + b + '" title="Created ' + addedOn(v.d) + ' · a draft for ' + nf(v.d) + ' days"><b>' + addedOn(v.d) + '</b><span>' + lab(v.d) + '</span></div>',
+      actions: '<span class="acts"><button type="button" title="Complete listing" aria-label="Complete listing, ' + esc(v.s) + '" data-stop data-go="' + EDITOR + '">' + ic('i-edit') + '</button><button type="button" title="Add photos" aria-label="Add photos" data-stop data-go="' + EDITOR + '#photos">' + ic('i-cam') + '</button><button type="button" class="del" title="Delete draft" aria-label="Delete draft" data-stop>' + ic('i-trash') + '</button></span>'
+    };
     var name = v.y + ' ' + v.mk + ' ' + v.md;
     return {
       thumb: (v.t ? '<span class="thw"><img class="th" alt="" src="img/' + esc(v.t) + '"><span class="thn" title="' + nf(v.ph || 0) + ' photos">' + ic('i-cam') + nf(v.ph || 0) + '</span></span>' : '<span class="th th--none" title="No photos uploaded">' + ic('i-cam-off') + '</span>'),
@@ -561,7 +615,7 @@
       trim: '<div class="trim" title="' + esc(v.tr) + '">' + (v.tr ? esc(v.tr) : '<i>—</i>') + '</div>',
       colour: '<div class="ext" title="' + esc(v.c) + '"><span class="sw" style="--c:' + v.hx + '"></span><span>' + esc(v.c) + '</span></div>',
       price: priceCell(v),
-      status: '<div class="st"><span class="stat stat--' + (S.lane === 'Sold' ? 'sold' : 'ok') + '">' + (S.lane === 'All' ? 'Available' : esc(S.lane)) + '</span></div>',
+      status: '<div class="st">' + statChip() + '</div>',
       health: '<div class="tags">' + (v.f.length ? tags.map(tag).join('') + (rest > 0 ? '<span class="tag tag--more" title="' + esc(v.f.slice(tags.length).join(' · ')) + '">+' + rest + '</span>' : '') : '<span class="noflag" title="No listing flags">—</span>') + '</div>',
       age: '<div class="added age--' + b + '" title="Added ' + addedOn(v.d) + ' · ' + nf(v.d) + ' days in stock"><b>' + addedOn(v.d) + '</b><span>' + lab(v.d) + '</span></div>',
       actions: '<span class="acts"><button type="button" title="Edit vehicle" aria-label="Edit vehicle" data-stop data-go="' + EDITOR + '">' + ic('i-edit') + '</button><button type="button" title="Photos" aria-label="Photos" data-stop data-go="' + EDITOR + '#photos">' + ic('i-cam') + '</button><button type="button" title="Window sticker" aria-label="Window sticker" data-stop data-go="' + EDITOR + '#sticker">' + ic('i-print') + '</button><button type="button" class="del" title="Delete vehicle" aria-label="Delete vehicle" data-stop>' + ic('i-trash') + '</button></span>'
@@ -588,7 +642,7 @@
   }
   var IE_STATUS = ['Available', 'Sold', 'Staging'];   /* the editor's own Status choices (Pending is commented out there) */
   function ieStatus(v) {
-    var cur = ieVal(v, 'st') || v.st || (S.lane === 'Sold' ? 'Sold' : 'Available');
+    var cur = ieVal(v, 'st') || v.st || (S.lane === 'Sold' ? 'Sold' : S.lane === 'Staging' ? 'Staging' : 'Available');
     return '<label class="iest' + (ieChanged(v, 'st') ? ' iest--chg' : '') + '" data-stop><select class="sel" data-ie="st" data-id="' + v.id + '" aria-label="Status, ' + esc(v.s) + '">' +
       IE_STATUS.map(function (o) { return '<option' + (o === cur ? ' selected' : '') + '>' + o + '</option>'; }).join('') + '</select></label>';
   }
@@ -596,7 +650,7 @@
   function ieSet(t) {
     var id = t.dataset.id, k = t.dataset.ie, v = V.filter(function (x) { return String(x.id) === String(id); })[0]; if (!v) return;
     var val = t.type === 'checkbox' ? t.checked : t.value.trim();
-    var orig = k === 'st' ? (v.st || (S.lane === 'Sold' ? 'Sold' : 'Available')) : k === 'p' ? v.p : k === 'disc' ? v.disc : k === 'inv' ? v.inv : k === 'hide' ? v.f.indexOf('Hidden') >= 0 : v.f.indexOf('Pending') >= 0;
+    var orig = k === 'st' ? (v.st || (S.lane === 'Sold' ? 'Sold' : S.lane === 'Staging' ? 'Staging' : 'Available')) : k === 'p' ? v.p : k === 'disc' ? v.disc : k === 'inv' ? v.inv : k === 'hide' ? v.f.indexOf('Hidden') >= 0 : v.f.indexOf('Pending') >= 0;
     var same = t.type === 'checkbox' ? val === orig : k === 'st' ? val === orig : String(val).replace(/[^0-9.]/g, '') === String(orig == null ? '' : orig);
     S.ie[id] = S.ie[id] || {};
     if (same) delete S.ie[id][k]; else S.ie[id][k] = val;
@@ -613,8 +667,8 @@
   }
 
   function row(v, i) {
-    var cells = rowCells(v), name = v.y + ' ' + v.mk + ' ' + v.md;
-    if (S.inline && S.view === 'rows') {
+    var cells = rowCells(v), name = v.draft ? 'Draft ' + v.s : v.y + ' ' + v.mk + ' ' + v.md;
+    if (S.inline && S.view === 'rows' && !v.draft) {
       cells.price = ieMoney(v, 'p', 'Price');
       cells.disc = ieMoney(v, 'disc', 'Discount Price');
       /* cells.inv = ieMoney(v, 'inv', 'Invoice Price');
@@ -622,7 +676,7 @@
       cells.pend = ieCheck(v, 'pend', 'Sale Pending'); */
       cells.status = ieStatus(v);   /* the old list's Status drop-down in each row */
     }
-    return '<div class="row' + (i % 2 ? ' row--alt' : '') + (S.cur === v.id ? ' open' : '') + '" data-id="' + v.id + '" tabindex="0" aria-label="' + esc(name) + '">' +
+    return '<div class="row' + (i % 2 ? ' row--alt' : '') + (v.draft ? ' row--draft' : '') + (S.cur === v.id ? ' open' : '') + '" data-id="' + v.id + '" tabindex="0" aria-label="' + esc(name) + '">' +
       visibleCols().map(function (c) { return cells[c.id] != null ? cells[c.id] : c.cell ? c.cell(v) : NOD; }).join('') +
       '</div>';
   }
@@ -632,7 +686,7 @@
      (Alex): a click opens the same preview sheet in the grid, under the card's
      row; only the stock number goes to the editor. */
   function card(v) {
-    var name = v.y + ' ' + v.mk + ' ' + v.md, b = band(v.d);
+    var name = v.draft ? 'Details not set' : v.y + ' ' + v.mk + ' ' + v.md, b = band(v.d);
     /* the photo slot already says "No photos yet" — the flag would repeat it */
     var fl = v.t ? v.f : v.f.filter(function (x) { return x !== 'No photos'; });
     var tags = fl.slice(0, 1), rest = fl.length - tags.length;
@@ -642,12 +696,12 @@
              : '<span class="gcard__none">' + ic('i-cam-off') + 'No photos yet</span>') +
       '</div>' +
       '<div class="gcard__b">' +
-        '<div class="gcard__t" title="' + esc(name) + '">' + esc(name) + '</div>' +
+        '<div class="gcard__t' + (v.draft ? ' gcard__t--draft' : '') + '" title="' + esc(name) + '">' + esc(name) + '</div>' +
         '<div class="gcard__tr" title="' + esc(v.tr) + '">' + (v.tr ? esc(v.tr) : '') + '</div>' +
         '<div class="gcard__m"><a class="stock" href="' + EDITOR + '" data-stop title="Open in the vehicle editor">' + esc(v.s) + '</a>' +
           '<span class="gcard__age age--' + b + '" title="Added ' + addedOn(v.d) + ' · ' + nf(v.d) + ' days in stock">' + lab(v.d) + '</span>' +
           '<span class="gcard__p">' + (v.p == null ? '<span class="price--none" aria-label="No price">—</span>' : '<em>$</em>' + nf(v.p)) + '</span></div>' +
-        '<div class="gcard__f"><span class="stat stat--' + (S.lane === 'Sold' ? 'sold' : 'ok') + '">' + (S.lane === 'All' ? 'Available' : esc(S.lane)) + '</span>' +
+        '<div class="gcard__f">' + statChip() +
           tags.map(tag).join('') + (rest > 0 ? '<span class="tag tag--more" title="' + esc(fl.slice(tags.length).join(' · ')) + '">+' + rest + '</span>' : '') +
         '</div>' +
       '</div></article>';
@@ -707,12 +761,17 @@
     $$('[data-view]').forEach(function (b) { var on = b.dataset.view === S.view; b.classList.toggle('seg__b--on', on); b.setAttribute('aria-pressed', on); });
     var sheet = function (v) { return '<div class="exp' + (S.still ? ' exp--open' : '') + '" id="exp"><div><div class="exp__in">' + vehicleSheet(v) + '</div></div></div>'; };
     var openV = S.cur && L.filter(function (v) { return v.id === S.cur; })[0];
-    $('#tb').innerHTML = gal && L.length ? '<div class="gal">' + L.map(card).join('') + (openV ? sheet(openV) : '') + '</div>' + (S.cur ? '<div class="exp-space" id="exp-space"></div>' : '') : L.length ? L.map(function (v, i) { return row(v, i) + (S.cur === v.id ? '<div class="exp' + (S.still ? ' exp--open' : '') + '" id="exp"><div><div class="exp__in">' + vehicleSheet(v) + '</div></div></div>' : ''); }).join('') + (S.cur ? '<div class="exp-space" id="exp-space"></div>' : '') : (laneTotal() === 0 ? '<div class="empty empty--lane"><b>No vehicles ' + esc(S.lane.toLowerCase()) + '</b><span>Vehicles marked Sale pending appear here.</span></div>' : '<div class="empty">No vehicles match these filters.<button type="button" data-act="clear-all">Clear all</button></div>');
+    $('#tb').innerHTML = gal && L.length ? '<div class="gal">' + L.map(card).join('') + (openV ? sheet(openV) : '') + '</div>' + (S.cur ? '<div class="exp-space" id="exp-space"></div>' : '') : L.length ? L.map(function (v, i) { return row(v, i) + (S.cur === v.id ? '<div class="exp' + (S.still ? ' exp--open' : '') + '" id="exp"><div><div class="exp__in">' + vehicleSheet(v) + '</div></div></div>' : ''); }).join('') + (S.cur ? '<div class="exp-space" id="exp-space"></div>' : '') : (laneTotal() === 0 ? (S.lane === 'Staging' ? '<div class="empty empty--lane"><b>No drafts</b><span>A new stock number waits here until its details are filled in.</span></div>' : '<div class="empty empty--lane"><b>No vehicles ' + esc(S.lane.toLowerCase()) + '</b><span>Vehicles marked ' + (S.lane === 'Pending' ? 'Sale pending' : esc(S.lane)) + ' appear here.</span></div>') : noMatch());
     if (gal) placeGalSheet();
     $('.field').classList.toggle('has-open', !!S.cur);
     // the sheet sits in the list; reading offsetWidth commits the inserted
     // element before the state class lands, so the entrance actually plays
-    var ex = $('#exp'); if (ex && !S.still) { void ex.offsetWidth; ex.classList.add('exp--open'); }
+    var ex = $('#exp'); if (ex && !S.still) { void ex.offsetWidth; ex.classList.add('exp--open');
+      /* the sheet's height eases open (Dec 15: the rows below used to step down in one frame); its contents may
+         overflow (popovers) only once it has settled */
+      var done = function () { ex.classList.add('exp--done'); };
+      if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) done(); else { ex.addEventListener('transitionend', function f(e) { if (e.target === ex && e.propertyName === 'grid-template-rows') { ex.removeEventListener('transitionend', f); done(); } }); setTimeout(done, 400); } }
+    else if (ex) ex.classList.add('exp--done');
     S.still = false;
     renderPager(F || !laneTotal() ? L.length : laneTotal());
 
@@ -723,7 +782,7 @@
     Object.keys(S.f).forEach(function (g) {
       sel(g).forEach(function (key) { chips.push({ cls: '', v: (g === 'make' ? '' : GL[g] + ': ') + labelOf(g, key), off: function () { S.f[g][key] = false; if (g === 'make') renderMakes(); } }); });
     });
-    $('#scope').innerHTML = '<span class="scope__n">' + (S.lane === 'All' ? 'All vehicles' : esc(S.lane)) + '</span><span>·</span><span><b>' + nf(F || !laneTotal() ? L.length : laneTotal()) + '</b> vehicles</span>' +
+    $('#scope').innerHTML = '<span class="scope__n">' + (S.lane === 'All' ? 'All vehicles' : esc(S.lane)) + '</span><span>·</span><span><b>' + nf(F || !laneTotal() ? L.length : laneTotal()) + '</b> ' + (S.lane === 'Staging' ? 'drafts' : 'vehicles') + '</span>' +
       (chips.length ? chips.map(function (c, i) { return '<span class="chip ' + c.cls + '">' + esc(c.v) + '<button class="chip__x" type="button" data-chip="' + i + '" aria-label="Remove ' + esc(c.v) + '">' + ic('i-x') + '</button></span>'; }).join('') + '<button class="scope__clear" type="button" data-act="clear-all">' + ic('i-broom') + 'Clear all</button>' : '') +
       '';
     $('#sub-shown').textContent = (L.length ? '1–' + L.length : '0') + ' shown';
@@ -742,6 +801,7 @@
     $$('#p-sort [data-sort]').forEach(function (b) { b.classList.toggle('mn__it--on', b.dataset.sort === S.sort); });
     $$('#p-sort [data-dir]').forEach(function (b) { b.classList.toggle('mn__it--on', b.dataset.dir === S.dir); });
     $('#sort-v').textContent = ({ days: 'When added', price: 'Price', stock: 'Stock', year: 'Year', make: 'Make', model: 'Model', miles: 'Mileage', trim: 'Trim', colour: 'Color', status: 'Status', issues: 'Listing flags' })[S.sort] + (S.dir === 'asc' ? ' ↑' : ' ↓');
+    syncIns();
     if (S.dock === 'filters') renderFilters();
   }
   /* Pagination: the original's pager, above the table and again below it
@@ -767,8 +827,181 @@
       '<label class="pgr__per"><span>Rows</span><select class="sel sel--sm" data-per aria-label="Rows per page">' + PER.map(function (n) { return '<option' + (n === S.per ? ' selected' : '') + '>' + n + '</option>'; }).join('') + '</select></label>';
     $$('.pgr').forEach(function (el) { el.innerHTML = html; el._pages = pages; });
   }
+  /* ── Insights (Dec 15) ─────────────────────────────────────────────────
+     The new backend's Inventory Manager has an "Insights" button on the Lot
+     card: it opens bar charts of the lane under the board — Top makes, By
+     decade, Lot aging, Price mix — and every bar filters the list. Here it is
+     drawn from the same demo counts as the Filters dock (MAKES, G), so a bar
+     and its filter always agree, and a bar IS that filter (data-fk, the dock's
+     own toggle). Lot aging is left out: Age mix on the Lot card already shows
+     it (DESIGN.md §19, one fact, one place); Mileage takes its place. Open or
+     closed is remembered (localStorage). */
+  var INSKEY = 'aan-av-insights';
+  function insBars(g, rows, sig, muted) {
+    var max = Math.max.apply(null, rows.map(function (x) { return x[2]; })) || 1;
+    return '<div class="ins__bars">' + rows.map(function (x) {
+      var cls = x[0] === sig ? ' ib--signal' : x[0] === muted ? ' ib--muted' : '';
+      return '<button type="button" class="ib' + cls + '" data-fk="' + g + ':' + esc(x[0]) + '" aria-pressed="false" title="' + esc(x[1]) + ': ' + vehN(x[2]) + ' — filter the list">' +
+        '<span class="ib__l">' + esc(x[1]) + '</span><span class="ib__m"><i style="--w:' + Math.max(2, Math.round(x[2] / max * 100)) + '%"></i></span><span class="ib__n">' + nf(x[2]) + '</span></button>';
+    }).join('') + '</div>';
+  }
+  /* Lot aging, as the live Insights has it (Dec 15) — the lane's own age bands; a bar filters the list like an Age mix row */
+  function insAging(d) {
+    var max = Math.max.apply(null, d.age) || 1;
+    return '<div class="ins__bars">' + AGEK.map(function (k, i) {
+      return '<button type="button" class="ib' + (k === 'stale' ? ' ib--signal' : '') + (S.age === k ? ' on' : '') + '" data-age="' + k + '" aria-pressed="' + (S.age === k) + '" title="' + AGE[k] + ': ' + vehN(d.age[i]) + ' — filter the list">' +
+        '<span class="ib__l">' + AGE[k] + '</span><span class="ib__m"><i style="--w:' + Math.max(2, Math.round(d.age[i] / max * 100)) + '%"></i></span><span class="ib__n">' + nf(d.age[i]) + '</span></button>';
+    }).join('') + '</div>';
+  }
+  /* ── the lane scopes the whole board (Dec 15) ─────────────────────────
+     Choosing a lane re-reads every figure above the list — Age mix, Value,
+     Needs attention and Insights — for that lane, and nothing above the list
+     changes size: the cards keep their places and heights on every lane,
+     an empty lane shows zeros (never a card that disappears), money is always
+     short ($66.3M, the full sum in the title) and a count of 1,000 or more is
+     short in the board's narrow figure slots (6.5K, the exact count in the
+     title). Demo figures: Available is the lot's own; Staging is counted from
+     its 16 drafts (Value $0, No price and No photos 100%); Pending from its 6 sample cars; Sold is a demo spread of its 13,212;
+     All is the sum of the four. */
+  var AGEK = ['fresh', 'mid', 'late', 'stale'], ATTK = ['no_price', 'no_photos', 'feed_off', 'hidden', 'aging', 'pending'];
+  function laneFromRows(rows) {
+    var d = { n: rows.length, age: [0, 0, 0, 0], ask: 0, priced: 0, attn: {} };
+    ATTK.forEach(function (a) { d.attn[a] = 0; });
+    rows.forEach(function (v) {
+      d.age[AGEK.indexOf(band(v.d))]++;
+      if (v.p) { d.ask += v.p; d.priced++; } else d.attn.no_price++;
+      if (v.f.indexOf('No photos') >= 0) d.attn.no_photos++;
+      if (v.f.indexOf('Feed off') >= 0) d.attn.feed_off++;
+      if (v.f.indexOf('Hidden') >= 0) d.attn.hidden++;
+      if (v.f.indexOf('Pending') >= 0) d.attn.pending++;
+      if (v.d > 365) d.attn.aging++;
+    });
+    return d;
+  }
+  var LANES = {
+    Available: { n: 359, age: [73, 115, 131, 40], ask: 66311600, priced: 226, attn: { no_price: 133, no_photos: 95, feed_off: 67, hidden: 61, aging: 40, pending: 49 } },
+    Sold: { n: 13212, age: [412, 1388, 4906, 6506], ask: 1424479700, priced: 12026, attn: { no_price: 1186, no_photos: 2904, feed_off: 0, hidden: 0, aging: 6506, pending: 0 } },
+    Pending: (function () { var d = laneFromRows(PEND); d.attn.pending = d.n; return d; })(),
+    Staging: laneFromRows(DRAFTS)
+  };
+  LANES.All = ['Available', 'Sold', 'Pending', 'Staging'].reduce(function (s, l) {
+    var d = LANES[l]; s.n += d.n; s.ask += d.ask; s.priced += d.priced;
+    d.age.forEach(function (x, i) { s.age[i] += x; }); ATTK.forEach(function (a) { s.attn[a] += d.attn[a]; });
+    return s;
+  }, { n: 0, age: [0, 0, 0, 0], ask: 0, priced: 0, attn: { no_price: 0, no_photos: 0, feed_off: 0, hidden: 0, aging: 0, pending: 0 } });
+  var ZERO = { n: 0, age: [0, 0, 0, 0], ask: 0, priced: 0, attn: { no_price: 0, no_photos: 0, feed_off: 0, hidden: 0, aging: 0, pending: 0 } };
+  function laneData(l) { return S.empty && l !== 'All' ? ZERO : LANES[l] || LANES.Available; }
+  function moneyS(n) { return !n ? '$0' : n >= 1e9 ? '$' + (n / 1e9).toFixed(2) + 'B' : n >= 1e6 ? '$' + (n / 1e6).toFixed(1) + 'M' : '$' + Math.round(n / 1000) + 'K'; }
+  function shortN(n) { return n < 1000 ? String(n) : n < 9950 ? (n / 1000).toFixed(1) + 'K' : n < 999500 ? Math.round(n / 1000) + 'K' : n < 9.95e6 ? (n / 1e6).toFixed(1) + 'M' : n < 999.5e6 ? Math.round(n / 1e6) + 'M' : (n / 1e9).toFixed(1) + 'B'; }   /* never more than four glyphs: the board's figure slots are sized for '999K' */
+  /* the board's counts print in full, as the live numbers do (Alex, Dec 15: "9,444", "12,616"); the slots are
+     reserved for "999,999". Past a million a count falls back to the short form, so a slot can never overflow. */
+  function boardN(n) { return n < 1e6 ? nf(n) : shortN(n); }
+  function vehN(n) { return nf(n) + (n === 1 ? ' vehicle' : ' vehicles'); }
+  function pctOf(a, b) { return b ? Math.round(a / b * 100) : 0; }
+  function renderBoard() {
+    var d = laneData(S.lane), maxAge = Math.max.apply(null, d.age) || 1;
+    $$('.agerow').forEach(function (r) {
+      var i = AGEK.indexOf(r.dataset.age), n = d.age[i], b = $('b', r), em = $('em', r), bar = $('.agerow__m i', r);
+      b.textContent = boardN(n); b.title = vehN(n); em.textContent = pctOf(n, d.n) + '%';
+      if (bar) bar.style.width = Math.round(n / maxAge * 100) + '%';
+      r.classList.toggle('agerow--zero', !n);
+    });
+    var kv = $$('.value .kv .v'), avg = d.priced ? Math.round(d.ask / d.priced) : 0;
+    if (kv[0]) { kv[0].textContent = moneyS(d.ask); kv[0].title = d.ask ? '$' + nf(d.ask) : d.n ? 'No prices set yet' : 'No vehicles'; }
+    if (kv[1]) { kv[1].textContent = avg ? moneyS(avg) : '—'; kv[1].title = avg ? '$' + nf(avg) + ' across ' + nf(d.priced) + ' priced vehicles' : 'No priced vehicles'; }
+    $$('.ar[data-attn]').forEach(function (t) {
+      var n = d.attn[t.dataset.attn], p = pctOf(n, d.n);
+      $('.ar__n', t).textContent = boardN(n); $('.ar__n', t).title = vehN(n);
+      $('.ar__p', t).textContent = p + '%';
+      $('.ar__m i', t).style.setProperty('--w', p + '%');
+      t.classList.toggle('ar--zero', !n);
+    });
+  }
+  /* the lane's distributions for Insights: Available's own counts (Staging has none: drafts, see renderIns); Sold and All spread from
+     Available's shape to their totals (No price is the board's own figure, so the two always agree) */
+  function spread(rows, total) {
+    var sum = rows.reduce(function (n, x) { return n + x[2]; }, 0) || 1;
+    var out = rows.map(function (x) { var e = x[2] / sum * total; return { x: x, v: Math.floor(e), r: e - Math.floor(e) }; });
+    var left = total - out.reduce(function (n, o) { return n + o.v; }, 0);
+    out.slice().sort(function (a, b) { return b.r - a.r; }).slice(0, left).forEach(function (o) { o.v++; });
+    return out.map(function (o) { return [o.x[0], o.x[1], o.v]; });
+  }
+  function insData(l) {
+    var d = laneData(l);
+    var z = function (rows) { return rows.map(function (x) { return [x[0], x[1], 0]; }); };
+    if (!d.n) return { d: d, make: [], year: z(G.year), price: z(G.price), mile: z(G.mile) };   /* zero is a layout: the columns stand with 0 (Dec 15) */
+    if (l === 'Available') return { d: d, make: MAKES.map(function (m) { return [m[0], m[0], m[1]]; }), year: G.year, price: G.price, mile: G.mile };
+    if (l === 'Pending' || l === 'Staging') {   /* counted from the lane's own rows; a blank draft has no make or year (not charted
+                                                   there), no price (No price) and no mileage (Not recorded) — as the live Staging */
+      var R = rowsOf(l);
+      var cnt = function (keyOf, labels) { return labels.map(function (x) { return [x[0], x[1], R.filter(function (v) { return keyOf(v) === x[0]; }).length]; }); };
+      var mk = {}; R.forEach(function (v) { if (v.mk) mk[v.mk] = (mk[v.mk] || 0) + 1; });
+      var mileB = function (v) { var m = v.mi; return m == null ? 'nr' : m < 1000 ? 'lt1k' : m < 10000 ? '1-10k' : m < 50000 ? '10-50k' : m < 100000 ? '50-100k' : '100k+'; };
+      return { d: d, make: Object.keys(mk).sort(function (a, b) { return mk[b] - mk[a] || (a < b ? -1 : 1); }).map(function (m) { return [m, m, mk[m]]; }),
+        year: cnt(function (v) { return v.y ? yearB(v.y) : ''; }, G.year), price: cnt(function (v) { return priceB(v.p); }, G.price), mile: cnt(mileB, G.mile) };
+    }
+    var priced = spread(G.price.filter(function (x) { return x[0] !== 'none'; }), d.n - d.attn.no_price);
+    return { d: d, make: spread(MAKES.map(function (m) { return [m[0], m[0], m[1]]; }), Math.round(d.n * 298 / 359)),
+      year: spread(G.year, d.n), price: [['none', 'No price', d.attn.no_price]].concat(priced), mile: spread(G.mile, d.n) };
+  }
+  function insYears(rows) {
+    rows = rows.slice().reverse();
+    var max = Math.max.apply(null, rows.map(function (x) { return x[2]; })) || 1;
+    var SHORT = { pre70: 'Older', '1970s': '’70s', '1980s': '’80s', '1990s': '’90s', '2000s': '’00s', '2010s': '’10s', '2020s': '’20s' };
+    return '<div class="ins__cols">' + rows.map(function (x) {
+      return '<button type="button" class="iy" data-fk="year:' + x[0] + '" aria-pressed="false" title="' + esc(x[1]) + ': ' + vehN(x[2]) + ' — filter the list" aria-label="' + esc(x[1]) + ', ' + vehN(x[2]) + '">' +
+        '<span class="iy__m" style="--hf:' + Math.max(.03, x[2] / max).toFixed(3) + '"><span class="iy__n">' + shortN(x[2]) + '</span><i></i></span><span class="iy__l">' + SHORT[x[0]] + '</span></button>';
+    }).join('') + '</div>';
+  }
+  function renderIns(force) {
+    var box = $('#ins'); if (!box || (box.innerHTML && !force)) return;
+    var D = insData(S.lane), d = D.d, N = d.n, laneName = S.lane === 'All' ? 'All' : S.lane;
+    var head = '<header class="ins__h"><h2 id="ins-t">Insights</h2><span class="ins__m">' + esc(laneName) + ' · ' + (S.lane === 'Staging' ? nf(N) + (N === 1 ? ' draft' : ' drafts') : vehN(N)) + '</span><span class="ins__sp"></span>' +
+      (N ? '<span class="ins__hint">Choose a bar to filter the list</span>' : '') + '<span class="demo">Demo</span><button class="ins__x" type="button" data-act="insights-close" aria-label="Close Insights">' + ic('i-x') + '</button></header>';
+    var g = $('.ins__g', box); if (g) S.insH = g.getBoundingClientRect().height;
+    var top = D.make.slice(0, 6);   /* six rows, as Price and Mileage: the rows of the three bar columns line up across the panel */
+    /* each column opens with what it says — one figure, one line — computed from the same counts as its bars.
+       No price is not a lead: Needs attention already carries it (one fact, one place). */
+    var cnt = function (rows, keys) { return rows.filter(function (x) { return keys.indexOf(x[0]) >= 0; }).reduce(function (n, x) { return n + x[2]; }, 0); };
+    var pct = function (a, b) { return (b ? Math.round(a / b * 100) : 0) + '%'; };
+    var top3 = D.make.slice(0, 3), priced = N - cnt(D.price, ['none']), avg = d.priced ? Math.round(d.ask / d.priced) : 0;
+    var lead = function (fig, txt) { return '<p class="ins__lead"><b>' + fig + '</b><span>' + txt + '</span></p>'; };
+    /* a share needs cars that have the value: a draft has no make, year, price or mileage, so on Staging those lines
+       print "—" instead of "0%" (Dec 15) */
+    var has = S.lane === 'Staging' ? 0 : N;
+    var L = function (a, b, txt) { return b ? lead(pct(a, b), txt) : lead('—', ''); };
+    var LEAD = {
+      make: L(top3.reduce(function (n, m) { return n + m[2]; }, 0), top3.length ? has : 0, 'are ' + top3.map(function (m) { return m[0]; }).join(', ').replace(/, ([^,]*)$/, ' or $1')),
+      year: L(cnt(D.year, ['2010s', '2020s']), has, 'built in 2010 or later'),
+      price: L(cnt(D.price, ['100-250', '250+']), priced, 'of priced cars ask over $100K'),
+      age: L(d.age[3], N, 'on the lot over 1 year')
+    };
+    var hasYr = cnt(D.year, D.year.map(function (x) { return x[0]; })) > 0;
+    box.innerHTML = head +
+      '<div class="ins__g' + (hasYr ? '' : ' ins__g--3') + '">' +
+        '<section class="ins__c ins__c--make" aria-labelledby="ins-mk"><div class="ins__ch"><h3 id="ins-mk">Make</h3>' + (D.make.length ? '<button class="btn btn--sm btn--sheet ins__all" type="button" data-act="ins-makes">All ' + D.make.length + ' makes<svg class="i"><use href="#i-right"/></svg></button>' : '') + '</div>' + LEAD.make +
+          insBars('make', top) + '</section>' +
+        /* the live Insights' four (Dec 15): Top makes · By decade · Lot aging · Price mix — no Mileage. By decade is left
+           out where no car has a year (Staging's drafts), as live does */
+        (hasYr ? '<section class="ins__c ins__c--year" aria-labelledby="ins-yr"><div class="ins__ch"><h3 id="ins-yr">Year</h3><span>by decade</span></div>' + LEAD.year + insYears(D.year) + '</section>' : '') +
+        '<section class="ins__c" aria-labelledby="ins-ag"><div class="ins__ch"><h3 id="ins-ag">Lot aging</h3><span>days on the lot</span></div>' + LEAD.age + insAging(d) + '</section>' +
+        '<section class="ins__c" aria-labelledby="ins-pr"><div class="ins__ch"><h3 id="ins-pr">Price</h3><span>' + (avg ? 'avg ' + moneyS(avg) : 'no prices') + '</span></div>' + LEAD.price + insBars('price', D.price, 'none') + '</section>' +
+      '</div>';
+  }
+  function setIns(open, keep) {
+    var box = $('#ins'), b = $('[data-act="insights"]'); if (!box || !b) return;
+    if (open) renderIns();
+    box.hidden = !open;
+    b.setAttribute('aria-expanded', open);
+    b.classList.toggle('insbtn--on', open);
+    if (keep) try { localStorage.setItem(INSKEY, open ? '1' : '0'); } catch (e) { /* private mode */ }
+    if (open) syncIns();
+  }
+  function syncIns() {
+    $$('#ins [data-fk]').forEach(function (b) { var p = b.dataset.fk.split(':'), on = !!(S.f[p[0]] && S.f[p[0]][p[1]]); b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
+  }
   function renderMakes() {
-    $('#make-list').innerHTML = MAKES.map(function (m) { return '<label class="pop__it"><input class="ck" type="checkbox" data-f="make" data-k="' + esc(m[0]) + '"' + (S.f.make[m[0]] ? ' checked' : '') + '><span>' + esc(m[0]) + '</span><span class="c">' + m[1] + '</span></label>'; }).join('');
+    $('#make-list').innerHTML =MAKES.map(function (m) { return '<label class="pop__it"><input class="ck" type="checkbox" data-f="make" data-k="' + esc(m[0]) + '"' + (S.f.make[m[0]] ? ' checked' : '') + '><span>' + esc(m[0]) + '</span><span class="c">' + m[1] + '</span></label>'; }).join('');
   }
   function setAttn(a, on) { S.attn[a] = on; $$('.ar[data-attn="' + a + '"]').forEach(function (b) { b.classList.toggle('ar--on', on); b.setAttribute('aria-pressed', on); }); render(); }
   function setAge(b) { S.age = b; $$('[data-age]').forEach(function (el) { el.classList.toggle('on', el.dataset.age === b); }); render(); }
@@ -786,7 +1019,7 @@
      isn't that useful … a chart of sales over time"). The figures are the
      original's own Sold Inventory Report for 2026 (d10), summed across makes;
      September is partial because the export was cut on Sep 9. */
-  var SOLD = { year: 2026, ytd: 1701, months: [194, 198, 244, 177, 196, 184, 220, 248, 40], partial: 8, asof: 'Sep 9' };
+  var SOLD = { year: 2026, ytd: 2327, months: [194, 198, 244, 177, 196, 184, 220, 248, 212, 205, 168, 81], partial: 11, asof: 'Dec 15' };   /* demo, brought to Dec 15 (was frozen at Sep 9: Oct–Dec stood empty) */
   var MONS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
   function soldChart() {
     var max = Math.max.apply(null, SOLD.months);
@@ -802,14 +1035,17 @@
     S.lane = l;
     $$('[data-lane]').forEach(function (b) { var on = b.dataset.lane === l; b.classList.toggle('lane--on', on); b.classList.toggle('ui-view--on', on); b.setAttribute('aria-pressed', on); });
     var sold = l === 'Sold', ch = $('#soldmo');
-    countTo($('#scope-n'), sold ? nf(SOLD.ytd) : $('[data-lane="' + l + '"] b').textContent);
+    countTo($('#scope-n'), sold && !S.empty ? nf(SOLD.ytd) : S.empty && l !== 'All' ? '0' : $('[data-lane="' + l + '"] b').textContent);
     $('#scope-l').textContent = sold ? 'Sold in ' + SOLD.year : l === 'All' ? 'All on file' : l;
-    $('.hero__of').textContent = sold ? $('[data-lane="Sold"] b').textContent + ' sold all time' : 'of 13,587 on file';
+    $('.hero__of').textContent = sold ? $('[data-lane="Sold"] b').textContent + ' sold all time' : l === 'All' ? 'every status, all rooftops' : l === 'Staging' ? 'drafts — details not filled in' : l === 'Pending' ? 'sale pending — deal not closed' : 'of 13,593 on file';
     if (ch) {
       if (sold && !ch.innerHTML) ch.innerHTML = soldChart();
       ch.hidden = !sold; ch.title = 'Open the Sold Inventory Report';
       ch.setAttribute('aria-label', 'Sold in ' + SOLD.year + ' by month: ' + MONS.slice(0, SOLD.months.length).map(function (m, i) { return m + ' ' + SOLD.months[i]; }).join(', ') + '. Open the Sold Inventory Report');
     }
+    renderBoard();
+    if (!$('#ins').hidden) { renderIns(true); }
+    try { var h = location.hash.replace(/^#/, '').split('&').filter(function (p) { return p && p.indexOf('lane=') !== 0; }); if (l !== 'Available') h.push('lane=' + l); history.replaceState(null, '', location.pathname + location.search + (h.length ? '#' + h.join('&') : '')); } catch (e) {}
     render();
   }
   function tog(g, key, on) {
@@ -1252,6 +1488,9 @@
     if (!t.closest('.pop')) closePops();
     if ((el = t.closest('.acc__h'))) { var sec = el.closest('.acc'), key = sec.dataset.acc; S.acc[key] = !sec.classList.contains('acc--open'); setAccOpen(sec, S.acc[key]); return; }
     if ((el = t.closest('[data-act="theme"]'))) { setTheme(document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark', true); return; }
+    if ((el = t.closest('[data-act="insights-close"]'))) { setIns(false, true); var ib = $('.insbtn'); if (ib) ib.focus(); return; }
+    if ((el = t.closest('[data-act="insights"]'))) { setIns(el.getAttribute('aria-expanded') !== 'true', true); return; }
+    if ((el = t.closest('[data-act="ins-makes"]'))) { S.acc['f-make'] = true; S.allMakes = true; showFilters(); return; }
     if ((el = t.closest('[data-act="filters"]'))) { if (S.dock === 'filters') closeDock(); else showFilters(); return; }
     if ((el = t.closest('[data-act="close"]'))) { closeDock(); return; }
     if ((el = t.closest('[data-act="close-veh"]'))) { closeVehicle(); return; }
@@ -1268,7 +1507,7 @@
     if ((el = t.closest('.mn__it[data-sort]'))) { S.sort = el.dataset.sort; render(); closePops(); return; }
     if ((el = t.closest('.hd [data-sort]'))) { if (S.sort === el.dataset.sort) S.dir = S.dir === 'asc' ? 'desc' : 'asc'; else S.sort = el.dataset.sort; render(); return; }
     if ((el = t.closest('[data-dir]'))) { S.dir = el.dataset.dir; render(); closePops(); return; }
-    if ((el = t.closest('.row[data-id], .gcard[data-id]')) && !t.closest('[data-stop]')) { if (S.view === 'photos') location.href = EDITOR + '#photos'; else showVehicle(el.dataset.id); return; }
+    if ((el = t.closest('.row[data-id], .gcard[data-id]')) && !t.closest('[data-stop]')) { if (S.view === 'photos') location.href = EDITOR + '#photos'; else if (el.dataset.id.charAt(0) === 'd') location.href = EDITOR; else showVehicle(el.dataset.id); return; }
     if (t.closest('a[href="#"]')) e.preventDefault();
   });
   document.addEventListener('change', function (e) {
@@ -1305,7 +1544,7 @@
   document.addEventListener('keydown', function (e) {
     var a = document.activeElement;
     if (e.key === 'Escape') { if ($('.nav__it--open') || $('.pop--open')) { closeMenus(); closePops(); } else if (S.cur) closeVehicle(); else if (S.dock) closeDock(); return; }
-    if (e.key === 'Enter' && a && a.matches && a.matches('.row[data-id], .gcard[data-id]')) { if (S.view === 'photos') location.href = EDITOR + '#photos'; else showVehicle(a.dataset.id); return; }
+    if (e.key === 'Enter' && a && a.matches && a.matches('.row[data-id], .gcard[data-id]')) { if (S.view === 'photos') location.href = EDITOR + '#photos'; else if (a.dataset.id.charAt(0) === 'd') location.href = EDITOR; else showVehicle(a.dataset.id); return; }
     if (e.key === '/' && !/input|select|textarea/i.test(a.tagName)) { e.preventDefault(); $('#q').focus(); }
   });
 
@@ -1342,9 +1581,10 @@
 
   for (var y = 2027; y >= 1929; y--) { $('#y1').insertAdjacentHTML('beforeend', '<option>' + y + '</option>'); $('#y2').insertAdjacentHTML('beforeend', '<option>' + y + '</option>'); }
   setTheme(document.documentElement.getAttribute('data-theme') || 'light', false);
-  renderMakes(); render();
+  renderMakes(); render(); renderBoard();
+  (function () { var o = null; try { o = localStorage.getItem(INSKEY); } catch (e) {} if (o === '1') setIns(true, false); })();
 
-  /* review states via hash: #vehicle=20171 · #filters · #dark · #open=comps,hist · #f=make:Porsche,price:none · #lane=Sold */
+  /* review states via hash: #vehicle=20171 · #filters · #insights · #dark · #open=comps,hist · #f=make:Porsche,price:none · #lane=Sold */
   (function fromHash() {
     var parts = location.hash.slice(1).split('&').filter(Boolean), P = {};
     parts.forEach(function (p) { var kv = p.split('='); P[kv[0]] = decodeURIComponent(kv[1] || ''); });
@@ -1354,6 +1594,7 @@
     if (P.close) P.close.split(',').forEach(function (x) { S.acc[x] = false; });
     if (P.f) P.f.split(',').forEach(function (x) { var q = x.split(':'); if (S.f[q[0]]) S.f[q[0]][q[1]] = true; });
     if (P.attn) setAttn(P.attn, true);
+    if ('insights' in P) setIns(true, false);
     // after the hero's load-in count, which would otherwise count to the old lane's figure
     if (P.lane && document.querySelector('[data-lane="' + P.lane + '"]')) setTimeout(function () { setLane(P.lane); }, 0);
     if (P.vehicle) { var v = V.filter(function (x) { return x.s === P.vehicle; })[0] || V[+P.vehicle]; if (v) showVehicle(v.id); }
@@ -1390,7 +1631,7 @@
     onScroll();
   })();
 
-  (function () { var n = $('#scope-n'); if (n) { var v = n.textContent; n.textContent = '0'; requestAnimationFrame(function () { countTo(n, v); }); } })();
+  (function () { var n = $('#scope-n'); if (n) { var v = n.textContent; n.textContent = '0'; requestAnimationFrame(function () { if (!n._raf && n.textContent === '0' && S.lane === 'Available' && !S.empty) countTo(n, v); }); } })();   /* a lane from the address may already be counting to its own figure (it read 359 on Staging) */
 
   window.G8demo = { showVehicle: showVehicle, closeVehicle: closeVehicle, showFilters: showFilters, closeDock: closeDock, S: S, V: V };
 })();

@@ -4037,3 +4037,252 @@ body:has(#iebar:not([hidden])) { padding-bottom: 88px; }
 .row.open .yn--warn { color: #f2b860; } /* the dark theme's --signal, made for dark surfaces */
 .row:hover .tags, .row.open .tags, .row.open:hover .tags,
 [data-aan-dark][data-theme="dark"] .row .tags { background: none; }
+
+/* ══ INSIGHTS (Dec 15) ════════════════════════════════════════════════════════
+   New in the new backend's Inventory Manager: an "Insights" button on the Lot
+   card opens bar charts of the lane under the board, every bar a filter.
+   Here: the button closes the Lot card's foot, beside the lanes it reads; the
+   panel is a FLOATING sheet (§2) that spans the board's row beneath the cards —
+   light, because the board is the one dark mass of the page (§19) and a second
+   dark row would double it. Four columns, ruled by hairlines rather than boxed
+   (cards inside a card would be boxes for boxes). Every value from the scale. */
+
+/* Lot card head: title, scope, then Insights at the right — where the new backend puts it (Dec 15). The button is
+   32px and sits on a -6px block margin, so the head keeps the height it had and the hero does not move. */
+.focal__h { gap: var(--s2); }
+.focal__sp { flex: 1; }
+.focal__h .insbtn { height: 32px; margin-block: -6px; }
+.focal__foot { margin-top: auto; padding-top: var(--s4); }
+.focal__foot .lanes { margin-top: 0; }
+.soldmo:not([hidden]) + .focal__foot { margin-top: 0; }
+
+/* the button: the lanes' own material on the dark card (translucent fill, hairline ring), with a chevron, so it
+   reads as openable at rest (§20) and changes when open */
+.insbtn {
+  display: inline-flex; align-items: center; gap: var(--s2); flex: none;
+  height: 36px; padding: 0 var(--s3);
+  border: 0; border-radius: 8px;                       /* = the lanes group it stands beside */
+  background: rgba(255, 255, 255, .06); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .10);
+  color: var(--focal-ink); font: inherit; font-size: 14px; font-weight: 500; cursor: pointer;
+  transition: background-color var(--dur) var(--ease), box-shadow var(--dur) var(--ease);
+}
+.insbtn .i { width: 16px; height: 16px; color: var(--focal-ink-2); }
+.insbtn__ch { transition: transform var(--dur2) var(--ease); }
+.insbtn:hover { background: rgba(255, 255, 255, .12); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .22); }
+.insbtn--on { background: rgba(255, 255, 255, .14); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .28); }
+.insbtn--on .insbtn__ch { transform: rotate(180deg); }
+.insbtn:focus-visible { outline: 2px solid var(--focal-on); outline-offset: 1px; }
+
+/* the panel */
+.ins {
+  grid-column: 1 / -1;
+  container-type: inline-size;
+  padding: 20px var(--s5) var(--s5);                   /* the board's inset: ~20 top, 24 sides (§19) */
+  background: var(--sheet);
+  border-radius: var(--r-card);
+  box-shadow: var(--sh-soft);
+  animation: ins-in var(--dur2) var(--ease);
+}
+.ins[hidden] { display: none; }
+@keyframes ins-in { from { opacity: 0; transform: translateY(-6px); } }
+
+.ins__h { display: flex; align-items: baseline; gap: var(--s3); margin-bottom: var(--s4); }
+.ins__h h2 { margin: 0; font-size: 16px; font-weight: 700; letter-spacing: -.01em; color: var(--ink); }
+.ins__m, .ins__hint { font-size: 14px; color: var(--ink-3); white-space: nowrap; }
+.ins__sp { flex: 1; }
+.ins__h .demo { align-self: center; }
+
+.ins__g { display: grid; grid-template-columns: 1.1fr 1fr 1fr 1.1fr; }
+.ins__c { display: flex; flex-direction: column; min-width: 0; padding: 0 var(--s5); box-shadow: inset 1px 0 0 var(--line-2); }
+.ins__c:first-child { padding-left: 0; box-shadow: none; }
+.ins__c:last-child { padding-right: 0; }
+.ins__ch { display: flex; align-items: baseline; justify-content: space-between; gap: var(--s2); margin-bottom: var(--s2); }
+.ins__ch h3 { margin: 0; font-size: 14px; font-weight: 600; color: var(--ink); }
+.ins__ch span { font-size: 14px; color: var(--ink-3); white-space: nowrap; }
+
+/* a bar row: label · bar · count; the whole row is the button */
+.ins__bars { flex: 1; display: grid; grid-auto-rows: minmax(32px, 1fr); margin: 0 calc(-1 * var(--s2)); }
+.ib {
+  display: grid; grid-template-columns: var(--lw, 104px) minmax(0, 1fr) 40px; align-items: center; gap: var(--s3);
+  padding: 0 var(--s2); border: 0; border-radius: var(--r-inner); background: none;
+  font: inherit; font-size: 14px; color: var(--ink-2); text-align: left; cursor: pointer;
+  transition: background-color var(--dur) var(--ease);
+}
+.ins__c--make { --lw: 112px; }
+.ins__c:last-child { --lw: 128px; }
+.ib__l { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ib__m { display: block; height: 8px; }
+.ib__m i, .iy__m i {
+  display: block; border-radius: 4px;
+  background: color-mix(in srgb, var(--brand) 32%, var(--sheet));
+  transition: background-color var(--dur) var(--ease);
+}
+.ib__m i { width: var(--w); height: 100%; }
+.ib__n { font-weight: 600; text-align: right; font-variant-numeric: tabular-nums; }
+.ib:hover, .iy:hover { background: var(--wash); }
+.ib:hover .ib__m i, .iy:hover .iy__m i { background: color-mix(in srgb, var(--brand) 55%, var(--sheet)); }
+/* chosen = the Filters dock's chosen facet (.fv--on): the bar goes brand, the label takes weight */
+.ib.on .ib__l, .iy.on .iy__l { color: var(--ink); font-weight: 600; }
+.ib.on .ib__n, .iy.on .iy__n { color: var(--brand-ink); }
+.ib.on .ib__m i, .iy.on .iy__m i { background: var(--brand); }
+/* No price is the signal of the price mix (as in the dock, .fv--signal); Not recorded is a not-set value (§30) */
+.ib--signal .ib__l { color: var(--signal); font-weight: 600; }
+.ib--signal .ib__m i, .ib--signal:hover .ib__m i { background: var(--signal-fill); }
+.ib--signal.on .ib__n { color: var(--signal); }
+.ib--signal.on .ib__m i { background: var(--signal); }
+.ib--muted .ib__l, .ib--muted .ib__n { color: var(--ink-3); }
+.ib--muted .ib__m i, .ib--muted:hover .ib__m i { background: var(--line-3); }
+.ib:focus-visible, .iy:focus-visible { outline: 2px solid var(--brand); outline-offset: 0; }
+.ins__ch .ins__all { margin: 0; }
+
+/* Year: the one column with a natural order, so the one drawn as columns, oldest left */
+.ins__cols { flex: 1; display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: var(--s1); min-height: 176px; }
+.iy {
+  display: grid; grid-template-rows: minmax(0, 1fr) auto; gap: var(--s2);
+  padding: var(--s2) 0; border: 0; border-radius: var(--r-inner); background: none;
+  font: inherit; color: var(--ink-2); cursor: pointer;
+  transition: background-color var(--dur) var(--ease);
+}
+.iy__m { position: relative; display: block; }
+.iy__m i { position: absolute; left: 50%; bottom: 0; width: min(28px, 70%); height: calc((100% - 24px) * var(--hf)); transform: translateX(-50%); }
+.iy__n { position: absolute; left: 0; right: 0; bottom: calc((100% - 24px) * var(--hf) + var(--s1)); font-size: 14px; font-weight: 600; text-align: center; font-variant-numeric: tabular-nums; }
+.iy__l { font-size: 14px; color: var(--ink-3); text-align: center; white-space: nowrap; }
+
+/* narrower lists (tablet, or the Filters dock open beside): two by two */
+@container (max-width: 1060px) {
+  .ins__g { grid-template-columns: 1fr 1fr; row-gap: var(--s5); }
+  .ins__c:nth-child(odd) { padding-left: 0; box-shadow: none; }
+  .ins__c:nth-child(even) { padding-right: 0; }
+  .ins__c:nth-child(n + 3) { padding-top: var(--s5); border-top: 1px solid var(--line-2); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ins { animation: none; }
+  .insbtn__ch, .ib, .iy, .ib__m i, .iy__m i { transition: none; }
+}
+@media (pointer: coarse) {
+  .ins__bars { grid-auto-rows: minmax(44px, 1fr); }
+  .focal__h .insbtn { height: 44px; margin-block: -12px; }
+}
+
+/* Insights, pass 2 (Alex 7/10: the charts said nothing): each column leads with its reading — a board figure
+   (§18: 24px / 700, 88% width) and one line — then the bars; and the bars carry more ink */
+.ins__lead { display: flex; align-items: baseline; gap: var(--s2); margin: 0 0 var(--s3); min-width: 0; }
+.ins__lead b { font-size: 24px; font-weight: 700; letter-spacing: -.015em; font-stretch: 88%; line-height: 1; color: var(--ink); font-variant-numeric: tabular-nums; }
+.ins__lead span { font-size: 14px; color: var(--ink-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ins__ch { margin-bottom: var(--s3); }
+.ib__m { height: 10px; }
+.ib__m i, .iy__m i { border-radius: 3px; background: color-mix(in srgb, var(--brand) 42%, var(--sheet)); }
+.ib:hover .ib__m i, .iy:hover .iy__m i { background: color-mix(in srgb, var(--brand) 64%, var(--sheet)); }
+.ib.on .ib__m i, .iy.on .iy__m i { background: var(--brand); }
+.ib--signal .ib__m i, .ib--signal:hover .ib__m i { background: var(--signal-fill); }
+.ib--signal.on .ib__m i { background: var(--signal); }
+.ib--muted .ib__m i, .ib--muted:hover .ib__m i { background: var(--line-3); }
+.iy__m i { width: min(32px, 76%); border-radius: 4px 4px 2px 2px; }
+
+/* Five lanes (Dec 15, the new backend's order + Staging) need 293px; the Lot card holds 276 inside at 1440.
+   Where the card is that narrow the lanes tighten — 8px sides, 4px name-to-count — and stay one row. */
+.focal__main { container: lot / inline-size; }
+@container lot (max-width: 340px) {
+  .focal .focal__main .focal__foot .lanes > .lane { padding: 0 6px; gap: var(--s1); }   /* outranks .focal .focal__main .lanes > .lane */
+  /* Dec 15: measured, 8px sides still needed 274px against the 260 the card holds — "Staging" ran 14px past the
+     track at 1280–1440. 6px sides: 254px, one row, 6px to spare */
+}
+
+/* The lane scopes the board (Dec 15): nothing above the list changes size from lane to lane. A zero is a figure,
+   legible and quiet (§38.5: never hidden); an empty lane's Insights keeps the panel's place with one line. */
+.attn .ar--zero .ar__n { color: var(--focal-ink-3); }
+.attn .ar--zero .ar__m i { width: 0; }
+.agerow--zero b, .agerow--zero em { color: var(--focal-ink-3); }
+.ins__empty { display: grid; place-content: center; gap: var(--s1); text-align: center; }   /* min-height set by the JS: the charts' height */
+.ins__empty b { font-size: 16px; font-weight: 600; color: var(--ink); }
+.ins__empty span { font-size: 14px; color: var(--ink-3); }
+
+/* ── Staging = drafts (Dec 15) ─────────────────────────────────────────
+   A draft row is a stock number and a creation date; every vehicle field is
+   "—", the model slot says so in words. Muted, not italic-grey noise: ink-3
+   holds AA on the row and on the alt row. */
+.stk__vin--none { font-family: inherit; font-size: 12px; color: var(--ink-3); }
+.md--draft, .gcard__t--draft { color: var(--ink-3); font-weight: 500; }
+.row.open .md--draft { color: var(--ink-3); }
+/* Pending (Dec 15): its own status chip, in the page's Pending tone (the Listing flag is violet too). */
+.stat--pending { color: var(--violet); background: var(--violet-soft); box-shadow: inset 0 0 0 1px var(--violet-line); }
+
+/* ── Reserve: a figure never touches its label or its meter (Alex, Dec 15) ──────────────────────
+   The live board printed "9,444" over "No price": the figure slot was sized for today's number.
+   The slot is sized once for the longest figure the board can print — four glyphs, "999K"
+   (shortN in the JS never prints more) = 57px at 26px — plus air: 64px. "1.2K" now stands 22px
+   from its label, "999K" 15px; never less. */
+.ar, .app.dock-open .bento .ar { grid-template-columns: 64px minmax(0, 1fr) 38px; }
+/* "All N makes" is a button, not a link (Alex, Dec 15): the system's small sheet button; it sits in the
+   column head without making the head taller (30px button in a 20px head). */
+.ins__ch .ins__all { margin: -5px 0; gap: var(--s1); }
+.ins__ch .ins__all .i { width: 14px; height: 14px; color: var(--ink-3); }
+/* Age mix, reserved (Dec 15). The tracks had been cut to the text measured on the day — "131", "36%" —
+   the live board's mistake. Sized now for the longest each can print, plus 8px of air between them:
+   count 40px ("999M" 38.7 — shortN never prints more than four glyphs), share 38px ("100%" 37.2),
+   label the rest ("91–365 days" 79.5, ellipsis if a translation is longer). The column is 16px wider
+   (232) to hold it; the Lot column, which is fluid, gives the 16px. */
+.focal { grid-template-columns: minmax(0, 1fr) 232px; }
+.agerow { grid-template-columns: minmax(0, 1fr) 40px 38px; column-gap: var(--s2); }
+.agerow > :first-child { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.agerow b, .agerow em { text-align: right; }
+/* Insights: once a column has a chosen bar, the bars not chosen step back (Alex, Dec 15) — label and count
+   to ink-4, the system's lightest text that still holds AA on the sheet (4.8:1), the bar to brand 18%.
+   Hover still lifts any of them; the chosen ones keep brand + 600. */
+.ins__bars:has(.ib.on) .ib:not(.on) :is(.ib__l, .ib__n),
+.ins__cols:has(.iy.on) .iy:not(.on) :is(.iy__l, .iy__n) { color: var(--ink-4); font-weight: 500; }
+.ins__bars:has(.ib.on) .ib:not(.on):not(:hover) .ib__m i,
+.ins__cols:has(.iy.on) .iy:not(.on):not(:hover) .iy__m i { background: color-mix(in srgb, var(--brand) 18%, var(--sheet)); }
+/* The price cell decides what its second line can hold (Dec 15). In a narrow price column the discount line
+   drops the struck original — the same figure as the price right above it — and the lease line drops its
+   "lease 48" tag; both stay in the line's title. Nothing runs into Listing at any width. */
+.row > .price { container: price / inline-size; }
+@container price (max-width: 130px) {
+  .price__sub--disc s, .price__sub--lease i { display: none; }
+}
+
+/* ── Full live counts on the board (Alex, Dec 15) — supersedes the 64px / 40px reserve above ──────────
+   The board prints counts in full ("9,444", "12,616"), as the live system does. Each slot is reserved for
+   "999,999" plus air, and the meter — not the figure — gives up the width:
+     Needs attention  figure 96px ("999,999" = 88px at 26px); label + meter take the rest (the longest
+                      label, "Aging over 1 year", 111px, still fits at 1024)
+     Age mix          count 64px ("999,999" = 57px), share 38px ("100%"), label the rest; the Age mix
+                      column is 256px for it, the 24px coming out of Needs attention, not the Lot.
+   Over a million a count prints short ("1.2M", boardN in the JS), so no slot can overflow. */
+.ar, .app.dock-open .bento .ar { grid-template-columns: 96px minmax(0, 1fr) 38px; }
+.agerow { grid-template-columns: minmax(0, 1fr) 64px 38px; }
+.focal { grid-template-columns: minmax(0, 1fr) 256px; }
+.bento { grid-template-columns: minmax(564px, 1.3fr) 184px minmax(0, 1.55fr); }
+/* Narrow board (1280–1439px, where the Lot and Age mix keep their width and Needs attention takes the cut):
+   the figure keeps its 96px; what gives way, in order, is
+     1. the share column ("37%") — the meter already draws the share — when a tile is under 287px;
+     2. the long label for its short form ("Aging over 1 year" → "Aging") when a tile is under 241px.
+   Thresholds are measured on the tile grid: "Aging over 1 year" is 111px and needs 115 with air. */
+.attn__g { container: attn / inline-size; }
+@container attn (max-width: 581px) {
+  .attn .ar, .app.dock-open .bento .attn .ar { grid-template-columns: 96px minmax(0, 1fr); }
+  .attn .ar__p, .app.dock-open .bento .attn .ar__p { display: none; }
+}
+@container attn (max-width: 489px) {
+  .attn .ar__l .full, .app.dock-open .bento .attn .ar__l .full { display: none; }
+  .attn .ar__l .short, .app.dock-open .bento .attn .ar__l .short { display: inline; }
+}
+
+/* Filtered to nothing (Dec 15): the lane's own empty state, with what is filtered and one way out */
+.empty--filt b { max-width: 640px; }
+.empty--filt span { max-width: 520px; line-height: 1.45; }
+.empty--lane .btn { justify-self: center; margin: var(--s2) 0 0; color: var(--ink); }
+
+/* The row's sheet eases its height open (Dec 15, "akkordeon — ne toporno"): 0fr → 1fr over --dur2, so the rows below
+   move down with it instead of stepping in one frame; the fade and 4px settle stay. Its contents are clipped while it
+   opens and may overflow (a popover inside) once it has settled (.exp--done, set by the script). Rows view only —
+   in the gallery the sheet sits in the grid. */
+#tb > .exp { display: grid; grid-template-rows: 0fr; transition: grid-template-rows var(--dur2) var(--ease), opacity var(--dur) var(--ease), transform var(--dur) var(--ease); }
+#tb > .exp.exp--open { grid-template-rows: 1fr; }
+#tb > .exp > div { min-height: 0; overflow: hidden; }
+#tb > .exp.exp--done > div { overflow: visible; }
+@media (prefers-reduced-motion: reduce) { #tb > .exp { transition: none; } }
+.ins__h .ins__x { margin: -6px 0 -6px var(--s2); align-self: center; }
+
+/* Insights columns follow the live build (Dec 15): Make · Year · Lot aging · Price; Year drops out where no car has one */
+.ins__g--3 { grid-template-columns: 1.1fr 1fr 1.1fr; }

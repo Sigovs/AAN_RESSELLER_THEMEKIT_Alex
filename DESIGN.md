@@ -52,6 +52,36 @@ its origin page and prints the differences, overflow and console errors; `--widt
 touch targets and the sticky stack per width. `node tools/ds-check/features.mjs` is the feature
 inventory (§41). Run them after every change.
 
+**Text never touches another object — anywhere in the backend** (Alex, 2026-12-15, after the live board
+printed `9,444` over "No price"). A word or a figure never touches, and never runs over, another word, a
+figure, an icon, an image, a bar or a meter. Not at today's numbers, not at the longest number the field can
+hold, not at zero, not at any width. How it is guaranteed, in this order:
+1. **Reserve.** A slot that holds a changing figure is sized once, for the longest figure it can print, plus
+   air. **The board prints counts in full, as the live system does** (`9,444`, `12,616` — Alex, Dec 15:
+   "shorten the bar, not the number"); every slot is reserved for `999,999`, and only past a million does a
+   count fall back to the short form (`1.2M`, `boardN`), so no slot can overflow. Needs attention: figure
+   96px (`999,999` = 88px at 26px), the label and the meter take what is left; the meter is what got shorter.
+   Age mix: count 64px (`999,999` = 57px), share 38px (`100%`), 8px between, label the rest — the column is
+   256px for it, the 24px taken from Needs attention, never from the Lot. Where Needs attention is narrow
+   (1280–1439px) the tile gives way in this order, by a container query on the tile grid, never on the
+   figure: (a) under 287px a tile drops its share column ("37%" — the meter already draws it); (b) under
+   241px the label goes to its short form ("Aging over 1 year" → "Aging"; "Aging over 1 year" is 111px and
+   needs 115). Below 1280 the board reflows to two rows (the first card across, the rest two by two), so a
+   tile is never under 214px. Never size a slot to the number on the screen today — that is how the live
+   board (`12,563` over "Aging > 1yr") and our own old Age mix (cut to "131" and "36%") broke.
+   Stress test, 1920–1024, Filters open and closed, every slot at `999,999`: no gap under 8.8px.
+2. **Full figure on the board, exact figure in the title.** Counts print in full up to 999,999; money stays
+   short (`$66.3M`, `$293K`) because its slot was never designed for eight digits; the exact value is in the
+   title either way. A figure never goes into a slot that was not reserved for its longest form.
+3. **Truncate, never overlap.** A label that can be longer than its slot ends in an ellipsis with the full
+   text in the title; it never wraps into or runs under a neighbour.
+4. **Zero is a layout, not a removal.** A box with 0 keeps its size and its place (§19).
+5. **Icons sit in the flow.** A chevron or glyph beside a label is laid out after it, never positioned over
+   the space a longer label would need (the Sort facet's absolute chevron ran under "When added ↑").
+**Check:** `node tools/ds-check/clearance.mjs` measures every text line on all ten pages at 1920, 1440,
+1280 and 1024 (All Vehicles on every lane and with `#empty`) and reports any text that overlaps another
+object (COLLIDE) or stands under 4px from a neighbour on its line (TIGHT).
+
 **Cache.** Plesk caches CSS/JS for a year: every stylesheet that changes gets a new `?v=` key in every
 HTML file that loads it.
 
@@ -473,10 +503,57 @@ and Accounting (a board of tiles) follow.
 | facts | caps key over value, two columns, hairlines, rows spread over the height (Lead facts) |
 | object | a 3:2 photo, its name, its id, one route out (Vehicle of interest) |
 | message | the quote, then contact tags (§33) at the foot |
-| lanes | the Lot card's view lanes: 24px, radius 6px, 12.5px; chosen = brand fill (§6) |
+| lanes | the Lot card's view lanes, in the new backend's order — All · Available · Sold · Pending · Staging (Dec 15): 24px, radius 6px, 12.5px; chosen = brand fill (§6); a zero lane is dimmed; on a Lot card under 340px inside they tighten to 8px sides |
 
 Content never packs at the top over an empty bottom (`flex: 1; grid-auto-rows: 1fr`). One fact, one
 place — a fact on the board is not repeated beside it.
+
+**Insights — the board's disclosure** (All Vehicles, Dec 15; the new backend's Inventory Manager has it).
+The Lot card's head carries an `Insights` button at its right, where the new backend puts it
+(`.insbtn`: the lanes' material, 32px on a −6px block margin so the head keeps its height, chart glyph +
+chevron; "updated 5 min ago" left that line — the page head says it). It
+opens `#ins`, a FLOATING light sheet spanning the board's row under the cards (`--r-card`, `--sh-soft`,
+inset 20 / 24): title + scope + "Choose a bar to filter the list" + Demo tag, then four columns ruled
+by hairlines — Make (top 6, "All 23 makes" opens the Filters dock), Year (columns by decade, oldest
+left), Price (No price is the signal row), Mileage (Not recorded is muted). Lot aging is **not** a
+column: Age mix already shows it. Every bar is a `data-fk` button — the same filter as the dock and the
+quick filters — chosen = the dock's chosen facet (brand bar, 600 label, brand-ink count). Rows are
+32px (44px on touch); four columns become 2 × 2 below 1060px of panel width (container query).
+Open state is remembered (`localStorage aan-av-insights`); `#insights` opens it for review.
+
+**The lane scopes the board, and the board never changes size** (All Vehicles, Dec 15 — written after the
+new backend's board jumped 12px on Sold and 260px on an empty lane). Choosing a lane re-reads every figure
+above the list for that lane: the Lot hero, Age mix, Value, Needs attention and Insights; the list shows
+that lane's rows. What does not change: the cards, their order, their widths and heights, on every lane.
+- **An empty lane shows zeros**, never a card that disappears: Age mix `0 · 0%`, Value `$0` and `—` for the
+  average, tiles `0` in ink-3 with an empty meter; Insights keeps its height with one line ("No vehicles in
+  Pending"); the list shows its lane empty state.
+- **Money is always short** on the board: `$66.3M`, `$1.49B`, `$293K`; the full sum is in the title. A full
+  sum (`$303,253,844`) wraps in the Value card and moves everything under it.
+- **A count prints in full** in the board's figure slots (Needs attention, Age mix): `2,400`, `12,616`, as the
+  live system prints it (Alex, Dec 15; was short, `12.6K`). The slots are reserved for `999,999` (§0 Reserve);
+  past a million a count goes short (`1.2M`). Insights' Year columns stay short (`6.5K`): their slot is a bar
+  label 1/7 of a card wide. The exact count is in the title everywhere.
+- The lane is kept in the address (`#lane=Sold`; the backend's `?sold=`), so a reload keeps it.
+- The Lot card's lanes carry names only (Alex, Oct 13): the hero already states the chosen lane's count.
+
+**Staging is drafts, not a sale status** (Dec 15 — read off the new backend at three dealers: 33 Staging
+records, every one a stock number and nothing else). A draft is a reserved stock number whose vehicle has
+not been filled in. Its row: Status `Staging` (same chip as every status, title case — never `STAGING`),
+the stock number with "No VIN yet", **every empty field `—`, never `0`** ("year 0", "0 miles" read as data),
+"Details not set" in the Model slot, flags No price · No photos, the date it was created with its age, and
+actions Complete listing · Add photos · Delete draft. A click opens the editor (there is nothing to preview).
+The board on Staging: Value `$0` and `—`, No price and No photos 100%, Age mix = how long drafts have waited
+(old ones are to be completed or deleted). Insights keeps its height and says "N drafts, no vehicle details
+yet". Hero and the list's scope say "drafts", not "vehicles".
+
+**Pending is shown populated, and every lane has a designed zero** (Dec 15). On the new backend the Pending
+lane is 0 at all 270 dealers checked (a pending sale lives as a flag on Available: #1025 94, #178 38), and an
+empty lane collapses the board (#873). The mockup shows Pending with 6 sample cars (status chip Pending,
+violet, the Pending flag dropped from Listing because the status says it; Sale pending 100%). The zero state
+is designed for every lane and can be opened on any of them with `#empty` in the address: the cards keep
+their heights to the hundredth of a pixel, zeros sit in their slots, Insights keeps its height with one line,
+the list says what will appear there. **The board's boxes are one height on every lane, empty or not.**
 
 ---
 

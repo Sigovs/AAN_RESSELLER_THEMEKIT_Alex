@@ -304,6 +304,10 @@
   height: var(--ctl); padding: 0 var(--inset-ctl); border-radius: 9px;
 }
 .facet__b .facet__k, .facet__b .facet__v { display: inline; line-height: 1; }
+/* the chevron sits in the row after the value, never laid over it (Dec 15: an absolute chevron from the
+   old stacked facet ran under a long value — "When added ↑", "Newest first"; DESIGN.md §0, text never
+   touches another object) */
+.facet__b > .i, .cmd .facet__b > .i, .ui-toolbar .facet__b > .i, .qf .facet__b > .i, .sub .facet__b > .i { position: static; margin: 0 0 0 2px; flex: none; }
 
 /* ── tallies are filters, not capsules ───────────────────────────────────────
    Manage Dealers' ROSTER row rendered six white pills with shadows, competing
@@ -656,14 +660,18 @@ select.sel, select.ui-ctl, .rows select, .cmd select, .zone select, .form select
   .app > .top:has(.dealer) > .nav { order: 9; flex: 1 0 100%; min-width: 0; margin: 0; }
   .app > .top:has(.dealer) > .nav, .app > .top:has(.dealer) .nav__it { height: 40px; }
 }
-/* boards reflow: the first card across the row, the others two by two */
-@media (max-width: 1179.98px) {
+/* boards reflow: the first card across the row, the others two by two. From 1280, the tablet line every other rule here
+   uses (was 1180; Dec 15): the board prints full counts now ("12,616"), and below 1280 a Needs-attention tile in one
+   row came down to 165px — too narrow for a 96px figure and even the short label beside it */
+@media (max-width: 1279.98px) {
   .app .bento { grid-template-columns: minmax(0, 1fr) minmax(0, 1.8fr); grid-template-areas: none; }
   .app .bento > * { grid-area: auto; }
   .app .bento > :first-child, .app .bento > :last-child:nth-child(even) { grid-column: 1 / -1; }
   /* Nov 18: the top card is alone in its row here, so its inset sets its height — room for five rows
      (All Leads' five statuses) on every page, so All Vehicles' and All Leads' boards stay one height */
   .app .bento .agerows { min-height: calc(5 * var(--ctl-dense) + 7px); }
+}
+@media (max-width: 1179.98px) {
 
   /* a dock that does not fit beside the content becomes an overlay at the right; its toggle and its
      close button stay what they are (_aan-tablet.js starts it closed if a page opens it on load) */
@@ -927,3 +935,43 @@ html[data-theme="dark"] .aan-rte .cke_combo_button:hover, html[data-theme="dark"
 .ui-switch input:disabled + .ui-switch__t { opacity: .5; cursor: not-allowed; }
 .ui-switch__l { font-size: 14px; color: var(--ink-2, #353e4e); white-space: nowrap; }
 @media (pointer: coarse) and (max-width: 1279.98px) { .app .ui-switch { min-height: 36px; } }
+
+/* ── Every drop opens softly (Alex, Dec 15: "otkritije ne topornoje") ──────────────────────────────────────────
+   A popover (Sort, Make, Columns, a filter), a platform-bar menu and a modal used to appear in one frame
+   (display: none → block). Now they arrive: fade from 0 and settle 4px down (a modal's panel 8px up), 160ms /
+   240ms on the standard ease-out. Closing stays instant — the eye is already elsewhere. `translate`, not
+   `transform`, so no positioning transform is overridden. The accordions (a row's sheet, a sheet section,
+   Insights, the Filters dock) already ease their height / slide; nothing here changes them. */
+@keyframes aan-drop-in { from { opacity: 0; translate: 0 -4px; } }
+@keyframes aan-fade-in { from { opacity: 0; } }
+@keyframes aan-rise-in { from { opacity: 0; translate: 0 8px; } }
+.pop--open, .nav__it--open > .menu { animation: aan-drop-in var(--dur, 160ms) var(--ease, cubic-bezier(.2, 0, 0, 1)); }
+@media (hover: hover) { .nav__it:hover > .menu { animation: aan-drop-in var(--dur, 160ms) var(--ease, cubic-bezier(.2, 0, 0, 1)); } }
+.modal--open { animation: aan-fade-in var(--dur, 160ms) var(--ease, cubic-bezier(.2, 0, 0, 1)); }
+.modal--open .modal__p { animation: aan-rise-in var(--dur2, 240ms) var(--ease, cubic-bezier(.2, 0, 0, 1)); }
+@media (prefers-reduced-motion: reduce) {
+  .pop--open, .nav__it--open > .menu, .nav__it:hover > .menu, .modal--open, .modal--open .modal__p { animation: none; }
+}
+
+/* ── Close (×) — one control, seen at once (Alex, Dec 15: "krestik close videlitj srazu") ───────────────────
+   It was a bare glyph in ink-2/ink-3 that only showed a shape on hover: the way out of a sheet, a dock, a
+   modal had to be hunted for. Now it is a button at rest: 34px square (36 on touch, above), the control
+   radius, a light fill and a hairline, the × at 16px in ink-2. Hover: stronger fill and line, × in full ink.
+   Press: settles 1px. Same everywhere — the vehicle sheet, Filters / Columns, a modal, Insights. */
+.app :is(.exp .exp__x, .dock__x, .modal__x, .ins__x) {
+  display: inline-grid; place-items: center; flex: none;
+  width: 34px; height: 34px; padding: 0;
+  border: 0; border-radius: var(--r-control, 9px);
+  background: var(--well, #eef1f5);
+  box-shadow: inset 0 0 0 1px var(--line-2, #e5e9ef);
+  color: var(--ink-2, #353e4e); cursor: pointer;
+  transition: background-color var(--dur, 160ms) var(--ease, ease), box-shadow var(--dur, 160ms) var(--ease, ease),
+              color var(--dur, 160ms) var(--ease, ease), translate var(--dur, 160ms) var(--ease, ease);
+}
+.app :is(.exp .exp__x, .dock__x, .modal__x, .ins__x) .i { width: 16px; height: 16px; }
+.app :is(.exp .exp__x, .dock__x, .modal__x, .ins__x):hover {
+  background: var(--wash, #e4e9f0); box-shadow: inset 0 0 0 1px var(--line-3, #c5cbd5); color: var(--ink, #10151f);
+}
+.app :is(.exp .exp__x, .dock__x, .modal__x, .ins__x):active { translate: 0 1px; }
+.app :is(.exp .exp__x, .dock__x, .modal__x, .ins__x):focus-visible { outline: var(--focus-w, 2px) solid var(--focus-color, #7ea6ff); outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) { .app :is(.exp .exp__x, .dock__x, .modal__x, .ins__x) { transition: none; } }
