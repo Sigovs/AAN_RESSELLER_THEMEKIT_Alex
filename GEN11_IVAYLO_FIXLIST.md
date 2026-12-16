@@ -327,6 +327,18 @@ Kept, because the backend can supply them (not invented):
 - **All N makes** — the make group-by returns every make; N is its length.
 - **Value → Total discount / Total invoice** (Bill, Nov 6) — `discount_price` and `invoice_price` are columns of `products`; **backend to do:** add `SUM(discount_price)` and `SUM(invoice_price)` to the `VehicleCounters` query.
 
+## 18. Insights tightened — the list shows above the fold  · Alex, 2026-12-15
+
+Same content, less air. Panel height with ten makes 470 → 385px; at 1440×900 / 1898×900 the list's search bar now shows under the panel.
+
+| | Before | Now |
+|---|---|---|
+| Panel inset | 20 / 24 / 24 | 16 / 24 / 16 |
+| Header → columns | 16 | 12 |
+| Lead figure | 24px, 12 below | 20px, 8 below |
+| Bar row pitch | 32 | 26 (text stays 14px) |
+| Decade chart min height | 176 | 150 (stretches to the column) |
+
 ## 9. Still to write up (screenshots pending)
 
 Value without discount/invoice lines · lanes directly under the hero · "Aging > 1yr" · Mileage and

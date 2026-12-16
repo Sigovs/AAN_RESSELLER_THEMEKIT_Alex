@@ -4332,3 +4332,14 @@ body:has(#iebar:not([hidden])) { padding-bottom: 88px; }
 /* Insights rows keep one pitch (Dec 15): Top makes runs to ten rows as live, so the shorter columns (Lot aging 4,
    Price 6) no longer stretch to its height — every row is 32px from the top, as the live panel does. */
 .ins__bars { grid-auto-rows: 32px; grid-template-rows: none; align-content: start; }
+
+/* Insights, tightened so the list shows above the fold (Alex, Dec 15). Same content, less air:
+   rows 32 → 26 (ten makes: 320 → 260), panel inset 20/24/24 → 16/24/16, header gap 16 → 12,
+   lead figure 24 → 20 with its gaps 12 → 8. Text stays 14px. */
+.app .ins { padding: var(--s4) var(--s5); }
+.ins__h { margin-bottom: var(--s3); }
+.ins__ch { margin-bottom: var(--s2); }
+.ins__lead { margin-bottom: var(--s2); }
+.ins__lead b { font-size: 20px; }
+.ins__bars { grid-auto-rows: 26px; }
+.ins__cols { min-height: 150px; }
