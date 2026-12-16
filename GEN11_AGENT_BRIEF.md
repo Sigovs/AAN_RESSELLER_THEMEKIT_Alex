@@ -8,7 +8,7 @@ check passes. Do not add fields, records or features that are not listed here.
 
 - Mockup (open it, inspect it): https://sigovs.github.io/aan-gen11-v3-preview/fix-2026-12-15/pages/dealer/all-vehicles-gen11.html
   - states by hash: `#lane=All|Available|Sold|Pending|Staging`, `#insights`, `#empty` (every lane at zero),
-    `#f=make:BMW` (filtered), combine with `&`.
+    `#f=make:Porsche` (filtered — the demo list holds sample rows only, so pick a make that has one), combine with `&`.
 - Mockup CSS (exact values): `…/fix-2026-12-15/pages/dealer/all-vehicles-gen11.css`, `…/fix-2026-12-15/pages/_aan-components.css`,
   tokens in `…/fix-2026-12-15/pages/_aan-family.css` (same base URL as above). Later rules in a file override earlier ones —
   read the blocks dated "Dec 15".
