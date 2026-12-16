@@ -22,6 +22,10 @@ check passes. Do not add fields, records or features that are not listed here.
 - Counters (board + Insights): `app/Domain/Inventory/Queries/VehicleCounters.php` (the `COUNT(*) … fresh30 … band_over` query)
 - List: `app/Domain/Inventory/Queries/VehicleListQuery.php`; board helpers likely in `app/Domain/Inventory/Support/InventoryPulse.php`
 
+## Scope
+
+Desktop 1024–1920 is the spec; every acceptance check below is measured there. Phones (≤ 760px) get one stacking layer — see T11. Between 761 and 1023 the desktop layout reflows on its own; nothing is designed for it yet.
+
 ## Rules that apply to every task
 
 - R1. A figure or word never touches another object. Size every slot that holds a changing figure for its longest form plus air.
@@ -136,6 +140,19 @@ Accept:
 - [ ] Add `sold_at` (set once when status becomes Sold). The Sold monthly chart (12 counts for the current year) must bucket by it; today the report uses `when_modified`.
 - [ ] Decide with Ivaylo whether the Pending lane reads the status or the `pending_sale` flag (Pending is 0 at all 270 dealers checked).
 - [ ] Open, not to build yet: Total discount / Total invoice (Bill, Nov 6) — would need `SUM(discount_price)`, `SUM(invoice_price)` in `VehicleCounters`.
+
+## T11. Phones: stack the boxes (≤ 760px)
+
+Change (mockup CSS block "MOBILE · Dec 16", JS `view` default):
+- Every box full width, stacked in reading order: top bar → page line → Lot → Age mix → Value → Needs attention → Insights → list.
+- Top bar not pinned; three rows: brand + tools · `Search anywhere` full width · platform menu wrapping onto two lines (no sideways scroller — its dropdowns would be clipped).
+- Page line stays visible (it is the result count), on its own line under the title; action buttons wrap.
+- Lot card: Age mix moves under the lane tabs (rule above it, radius `0 0 16px 16px`). Needs attention: one tile per row. Insights: the four columns stack with a rule between; By decade stays a 7-bar chart.
+- List toolbar and pager wrap; list opens in card view on a phone unless the user chose a view before.
+
+Accept:
+- [ ] At 390 and 360: no page sideways scroll on Available, Sold, Staging, Insights open, Filters open; no text clipped by a card edge.
+- [ ] Desktop 1024–1920 unchanged.
 
 ## Done when
 

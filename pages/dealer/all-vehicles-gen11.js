@@ -84,7 +84,7 @@
        regions, then the Filters dock's facet groups. */
     acc: { health: true, market: false, spec: false, hist: false, 'f-make': true, 'f-price': true, 'f-year': false, 'f-model': false, 'f-mile': false, 'f-loc': false, 'f-type': false, 'f-merch': false, 'f-color': false, 'f-opt': false, 'f-audit': false },
     cols: null, inline: false, ie: {},
-    view: (function () { try { var v = window.localStorage.getItem('aan.gen11.allVehicles.view'); return v === 'gallery' || (v === 'photos' && document.querySelector('[data-view="photos"]')) ? v : 'rows'; } catch (e) { return 'rows'; } })()
+    view: (function () { try { var v = window.localStorage.getItem('aan.gen11.allVehicles.view'); return v === 'gallery' || (v === 'photos' && document.querySelector('[data-view="photos"]')) ? v : v !== 'rows' && window.matchMedia('(max-width: 760px)').matches ? 'gallery' : 'rows';   /* a phone opens on cards, not a 12-column table (Dec 16) */ } catch (e) { return 'rows'; } })()
   };
 
   /* ══ COLUMNS ═══════════════════════════════════════════════════════════
