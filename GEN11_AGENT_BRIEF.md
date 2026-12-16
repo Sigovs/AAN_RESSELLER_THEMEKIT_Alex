@@ -37,7 +37,7 @@ check passes. Do not add fields, records or features that are not listed here.
 ## T1. Board labels and figures as specified
 
 Change:
-- Page line after the title: `{Dealer name} · {N} vehicles shown · dealer #{id}` — N follows the lane (already live; keep).
+- Page line after the title: `{Dealer name} · {N} vehicles shown · dealer #{id}` — N is the list's result count: the lane with its filters and search applied (live #277 Available + Make Porsche reads `38 vehicles shown`; already live, keep). It matches the `· N vehicles` beside the list title.
 - Lot header: `Lot` only.
 - Age mix header right side: the lane name (`Available`, `Sold`, …). Rows: `New ≤ 30d · 31–90 days · 91–365 days · over 1 year`.
 - Value: `Asking value` and `Average price` in full with separators (`$1,492,718,300`, `$121,775`). Nothing else in the card.

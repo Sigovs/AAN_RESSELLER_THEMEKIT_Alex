@@ -789,6 +789,7 @@
     Object.keys(S.f).forEach(function (g) {
       sel(g).forEach(function (key) { chips.push({ cls: '', v: (g === 'make' ? '' : GL[g] + ': ') + labelOf(g, key), off: function () { S.f[g][key] = false; if (g === 'make') renderMakes(); } }); });
     });
+    var hn1 = $('#head-n'); if (hn1) hn1.textContent = vehN(F || !laneTotal() ? L.length : laneTotal());   /* the page line counts what the list shows, filters and search included — live #277 + Porsche reads "38 vehicles shown" (Dec 16) */
     $('#scope').innerHTML = '<span class="scope__n">' + (S.lane === 'All' ? 'All vehicles' : esc(S.lane)) + '</span><span>·</span><span><b>' + nf(F || !laneTotal() ? L.length : laneTotal()) + '</b> ' + (S.lane === 'Staging' ? 'draft' : 'vehicle') + ((F || !laneTotal() ? L.length : laneTotal()) === 1 ? '' : 's') + '</span>' +
       (chips.length ? chips.map(function (c, i) { return '<span class="chip ' + c.cls + '">' + esc(c.v) + '<button class="chip__x" type="button" data-chip="' + i + '" aria-label="Remove ' + esc(c.v) + '">' + ic('i-x') + '</button></span>'; }).join('') + '<button class="scope__clear" type="button" data-act="clear-all">' + ic('i-broom') + 'Clear all</button>' : '') +
       '';
@@ -1049,7 +1050,7 @@
     countTo($('#scope-n'), sold && !S.empty ? nf(SOLD.ytd) : S.empty && l !== 'All' ? '0' : $('[data-lane="' + l + '"] b').textContent);
     $('#scope-l').textContent = sold ? 'Sold in ' + SOLD.year : l === 'All' ? 'All on file' : l;
     /* the page line and the Age mix scope, as live: "Chicago Motor Cars · 334 vehicles shown · dealer #277", "Age mix  Available" */
-    var hn = $('#head-n'); if (hn) hn.textContent = S.empty ? '0' : $('[data-lane="' + l + '"] b').textContent;
+    var hn = $('#head-n'); if (hn) hn.textContent = (S.empty ? '0' : $('[data-lane="' + l + '"] b').textContent) + ' vehicles';
     var as = $('#age-scope'); if (as) as.textContent = l;
     $('.hero__of').textContent = sold ? $('[data-lane="Sold"] b').textContent + ' sold all time' : l === 'All' ? 'every status, all rooftops' : l === 'Staging' ? 'drafts — not completed yet' : l === 'Pending' ? 'sale pending — deal not closed' : 'of 13,593 on file';
     if (ch) {
@@ -1645,7 +1646,7 @@
     onScroll();
   })();
 
-  if (S.empty) { var hn0 = $('#head-n'); if (hn0) hn0.textContent = '0'; }   /* #empty: the page line reads 0 too, not 359 (Dec 16) */
+  if (S.empty) { var hn0 = $('#head-n'); if (hn0) hn0.textContent = '0 vehicles'; }   /* #empty: the page line reads 0 too, not 359 (Dec 16) */
   (function () { var n = $('#scope-n'); if (n) { var v = n.textContent; n.textContent = '0'; requestAnimationFrame(function () { if (!n._raf && n.textContent === '0' && S.lane === 'Available' && !S.empty) countTo(n, v); }); } })();   /* a lane from the address may already be counting to its own figure (it read 359 on Staging) */
 
   window.G8demo = { showVehicle: showVehicle, closeVehicle: closeVehicle, showFilters: showFilters, closeDock: closeDock, S: S, V: V };

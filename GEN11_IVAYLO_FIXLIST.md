@@ -366,7 +366,7 @@ Compared with the live board at `/inventory/277`:
 
 | Where | Live | Was in our mockup | Now |
 |---|---|---|---|
-| Page line | `Chicago Motor Cars · 334 vehicles shown · dealer #277` | `● Updated 5 min ago` | as live; the count follows the lane (0 in an empty result) |
+| Page line | `Chicago Motor Cars · 334 vehicles shown · dealer #277` | `● Updated 5 min ago` | as live; the count is the list result — lane plus filters and search (live #277 + Porsche: `38 vehicles shown`; corrected Dec 16) |
 | Lot header | `Lot` | `Lot  6 rooftops` | `Lot` |
 | Lane tabs | count in every tab: `All 13,812 · Available 334 · Sold 13,457 · Pending 0 · Staging 21` | names only | counts shown where Lot has room (content ≥ 420px — 1920, and the stacked layout below 1280); below that the count is in the tab's title. Name and count sit 4px apart inside a tab; tabs 8px padding each side, so text-to-text between tabs is 18px (it was 10 inside / 8 between, and “359 Sold” read as one pair) |
 | Age mix header | `Age mix  Available` (the lane) | `Age mix  Aging report` (a link with no report behind it) | the lane name |
