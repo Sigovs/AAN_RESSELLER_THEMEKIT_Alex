@@ -339,6 +339,19 @@ Same content, less air. Panel height with ten makes 470 → 385px; at 1440×900 
 | Bar row pitch | 32 | 26 (text stays 14px) |
 | Decade chart min height | 176 | 150 (stretches to the column) |
 
+## 19. Insights carries nothing the live panel does not  · Alex, 2026-12-15
+
+Compared item by item with the live panel (`/inventory/277`). Removed from the mockup, because live has none of them:
+- the lead lines (“40% are Porsche, Ford or Ferrari”, “60% built in 2010 or later”, “…on the lot over 1 year”, “…ask $100K or more”);
+- the **All N makes** button (live shows the top 10 only);
+- the column notes (“by decade”, “days on the lot”, “price mix”) — the columns take the live titles: **Top makes · By decade · Lot aging · Price mix**;
+- the **Demo** tag in the panel header.
+
+Kept, as live: the header line `N vehicles · $X asking · avg $Y`, the hint “Choose a bar to filter the list”, a count on every bar.
+Kept by Alex's decision: the Close (×) button (item 11).
+Panel height with ten makes: 385 → 352px — the list header now shows under it at 1440×900.
+Note for the build: item 17's sentence about lead lines and All N makes is superseded by this item.
+
 ## 9. Still to write up (screenshots pending)
 
 Value without discount/invoice lines · lanes directly under the hero · "Aging > 1yr" · Mileage and

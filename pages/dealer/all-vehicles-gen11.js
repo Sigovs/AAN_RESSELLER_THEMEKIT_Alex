@@ -960,7 +960,7 @@
     var head = '<header class="ins__h"><h2 id="ins-t">Insights</h2><span class="ins__m">' + esc(laneName) + ' · ' + (S.lane === 'Staging' ? nf(N) + (N === 1 ? ' draft' : ' drafts') : vehN(N)) +
       /* asking and average in full, as the live header "334 units · $51,259,558 asking · avg $246,440" (value_sum, avg_price) */
       (d.ask && d.priced ? ' · $' + nf(d.ask) + ' asking · avg $' + nf(Math.round(d.ask / d.priced)) : '') + '</span><span class="ins__sp"></span>' +
-      (N ? '<span class="ins__hint">Choose a bar to filter the list</span>' : '') + '<span class="demo">Demo</span><button class="ins__x" type="button" data-act="insights-close" aria-label="Close Insights">' + ic('i-x') + '</button></header>';
+      (N ? '<span class="ins__hint">Choose a bar to filter the list</span>' : '') + '<button class="ins__x" type="button" data-act="insights-close" aria-label="Close Insights">' + ic('i-x') + '</button></header>';
     var g = $('.ins__g', box); if (g) S.insH = g.getBoundingClientRect().height;
     var top = D.make.slice(0, 10);   /* top ten, as the live Top makes (Dec 15) */
     /* each column opens with what it says — one figure, one line — computed from the same counts as its bars.
@@ -973,6 +973,8 @@
        print "—" instead of "0%" (Dec 15) */
     var has = S.lane === 'Staging' ? 0 : N;
     var L = function (a, b, txt) { return b ? lead(pct(a, b), txt) : lead('—', ''); };
+    /* Dec 15: the lead lines, All N makes, the column notes and the Demo tag are gone — the live panel has none of them.
+       LEAD is kept computed only for reference; nothing renders it. */
     var LEAD = {
       make: L(top3.reduce(function (n, m) { return n + m[2]; }, 0), top3.length ? has : 0, 'are ' + top3.map(function (m) { return m[0]; }).join(', ').replace(/, ([^,]*)$/, ' or $1')),
       year: L(cnt(D.year, ['2010s', '2020s']), has, 'built in 2010 or later'),
@@ -982,13 +984,13 @@
     var hasYr = cnt(D.year, D.year.map(function (x) { return x[0]; })) > 0;
     box.innerHTML = head +
       '<div class="ins__g' + (hasYr ? '' : ' ins__g--3') + '">' +
-        '<section class="ins__c ins__c--make" aria-labelledby="ins-mk"><div class="ins__ch"><h3 id="ins-mk">Make</h3>' + (D.make.length ? '<button class="btn btn--sm btn--sheet ins__all" type="button" data-act="ins-makes">All ' + D.make.length + ' makes<svg class="i"><use href="#i-right"/></svg></button>' : '') + '</div>' + LEAD.make +
+        '<section class="ins__c ins__c--make" aria-labelledby="ins-mk"><div class="ins__ch"><h3 id="ins-mk">Top makes</h3></div>' +
           insBars('make', top) + '</section>' +
         /* the live Insights' four (Dec 15): Top makes · By decade · Lot aging · Price mix — no Mileage. By decade is left
            out where no car has a year (Staging's drafts), as live does */
-        (hasYr ? '<section class="ins__c ins__c--year" aria-labelledby="ins-yr"><div class="ins__ch"><h3 id="ins-yr">Year</h3><span>by decade</span></div>' + LEAD.year + insYears(D.year) + '</section>' : '') +
-        '<section class="ins__c" aria-labelledby="ins-ag"><div class="ins__ch"><h3 id="ins-ag">Lot aging</h3><span>days on the lot</span></div>' + LEAD.age + insAging(d) + '</section>' +
-        '<section class="ins__c" aria-labelledby="ins-pr"><div class="ins__ch"><h3 id="ins-pr">Price</h3><span>price mix</span></div>' + LEAD.price + insBars('price', D.price, 'none') + '</section>' +
+        (hasYr ? '<section class="ins__c ins__c--year" aria-labelledby="ins-yr"><div class="ins__ch"><h3 id="ins-yr">By decade</h3></div>' + insYears(D.year) + '</section>' : '') +
+        '<section class="ins__c" aria-labelledby="ins-ag"><div class="ins__ch"><h3 id="ins-ag">Lot aging</h3></div>' + insAging(d) + '</section>' +
+        '<section class="ins__c" aria-labelledby="ins-pr"><div class="ins__ch"><h3 id="ins-pr">Price mix</h3></div>' + insBars('price', D.price, 'none') + '</section>' +
       '</div>';
   }
   function setIns(open, keep) {
