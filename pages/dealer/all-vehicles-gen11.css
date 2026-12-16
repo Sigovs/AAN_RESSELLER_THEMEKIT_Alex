@@ -4385,6 +4385,8 @@ body:has(#iebar:not([hidden])) { padding-bottom: 88px; }
   html body .app .bento .agemix { border-left: 0; border-top: 1px solid var(--focal-line); border-radius: 0 0 16px 16px; }
   html body .app .bento .attn__g { grid-template-columns: minmax(0, 1fr); }
   /* Insights: the four columns stack, each with a rule above it; the header wraps */
+  /* the table header pins to the top of the screen: on a phone nothing above it is pinned (desktop offset 156px left it floating mid-screen) */
+  html body .app .field .rows .hd.ui-thead, html body .app .field .hd.ui-thead.hd--stuck { top: 0; }
   html body .app .ins { scroll-margin-top: 12px; }
   html body .app .ins .ins__g { grid-template-columns: minmax(0, 1fr); row-gap: var(--s4); }
   html body .app .ins .ins__c { padding: var(--s4) 0 0; box-shadow: inset 0 1px 0 var(--line-2); }
