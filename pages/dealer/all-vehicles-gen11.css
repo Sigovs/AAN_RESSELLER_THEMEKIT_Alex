@@ -4232,7 +4232,9 @@ body:has(#iebar:not([hidden])) { padding-bottom: 88px; }
 .ins__bars:has(.ib.on) .ib:not(.on) :is(.ib__l, .ib__n),
 .ins__cols:has(.iy.on) .iy:not(.on) :is(.iy__l, .iy__n) { color: var(--ink-4); font-weight: 500; }
 .ins__bars:has(.ib.on) .ib:not(.on):not(:hover) .ib__m i,
-.ins__cols:has(.iy.on) .iy:not(.on):not(:hover) .iy__m i { background: color-mix(in srgb, var(--brand) 18%, var(--sheet)); }
+.ins__cols:has(.iy.on) .iy:not(.on):not(:hover) .iy__m i { background: var(--brand-soft); }
+/* Dec 15, second pass: the bars not chosen go to --brand-soft (#e9f0fe), the system's lightest brand tint —
+   the step the selected lane and chosen chips already use. Text stays at ink-4: lighter fails AA (DNA floor). */
 /* The price cell decides what its second line can hold (Dec 15). In a narrow price column the discount line
    drops the struck original — the same figure as the price right above it — and the lease line drops its
    "lease 48" tag; both stay in the line's title. Nothing runs into Listing at any width. */
@@ -4286,3 +4288,43 @@ body:has(#iebar:not([hidden])) { padding-bottom: 88px; }
 
 /* Insights columns follow the live build (Dec 15): Make · Year · Lot aging · Price; Year drops out where no car has one */
 .ins__g--3 { grid-template-columns: 1.1fr 1fr 1.1fr; }
+
+/* Insights button, redrawn (Alex, Dec 15: "ne nravitsja"). It read as a generic outlined ghost pill whose open state
+   barely differed from closed. Now it speaks the lanes' language exactly: no outline ring — a filled chip on the
+   dark card (white 8%), label 600, the chart glyph in the brand's light tint so it reads as "analytics" at rest;
+   hover white 14%; open = the selected-lane state, brand fill, white label and glyph (§6: brand = chosen), chevron
+   turned. 32px tall (44 on touch, above), radius 8 = the lane track beside it. */
+.focal .insbtn {
+  height: 32px; padding: 0 10px 0 var(--s3); gap: 6px;
+  background: rgba(255, 255, 255, .08); box-shadow: none;
+  color: var(--focal-ink); font-weight: 600;
+  transition: background-color var(--dur) var(--ease), color var(--dur) var(--ease);
+}
+.focal .insbtn .i { color: #8fb3ff; transition: color var(--dur) var(--ease); }
+.focal .insbtn .insbtn__ch { width: 14px; height: 14px; color: var(--focal-ink-2); transition: transform var(--dur2) var(--ease), color var(--dur) var(--ease); }
+.focal .insbtn:hover { background: rgba(255, 255, 255, .14); box-shadow: none; }
+.focal .insbtn--on, .focal .insbtn--on:hover { background: var(--brand); box-shadow: none; color: #fff; }
+.focal .insbtn--on .i, .focal .insbtn--on .insbtn__ch { color: #fff; }
+.focal .insbtn--on:hover { background: color-mix(in srgb, var(--brand) 88%, #fff); }
+
+/* ── One content band across the board (Alex, Dec 15) ──────────────────────────────────────────────────
+   Age mix rows, the Value figures and the Needs-attention tiles start on one line and end on one line:
+   the first row's top and the last row's bottom are shared by all three cards. Age mix already sets the
+   band (rows pinned to its top and bottom, 3px / 4px inset); the tiles stop floating (space-evenly) and pin
+   to the same insets, and the bottom inset goes from 4 to 0 so the last row ends on Value's totals line. Card height stays 257.8. */
+.attn__g { align-content: space-between; padding: 3px 0 0; }
+.agerows { padding-bottom: 0; }
+
+/* ── Nested radii on the board (Alex, Dec 15) ─────────────────────────────────────────────────────────
+   One rule: a corner inside a surface is smaller than the surface's corner by the inset between them,
+   so the two curves read as one family and never as two equal corners stacked. The board was 14 outside
+   with 12 tiles, 7 rows and 8 tracks inside — the 12 against 14 read as a copy of the outer corner.
+   Now: card 16 → anything sitting inside it at a 16px inset is 8 (tiles, age rows, lane track, Insights
+   button) → a lane inside the track at a 2px inset is 6. The Insights panel below is a card too: 16. */
+.app .bento > :is(.focal, .value, .attn), .app .ins,
+.app.dock-open .bento .focal { border-radius: 16px; }
+.agemix { border-radius: 0 16px 16px 0; }
+.attn .ar, .agerow, .lanes, .focal .insbtn { border-radius: 8px; }
+.lane { border-radius: 6px; }
+/* …and the Lot lane track ends on the same line: Lot's bottom inset 20 → 16, like every other card. */
+.focal__main { padding-bottom: 16px; }

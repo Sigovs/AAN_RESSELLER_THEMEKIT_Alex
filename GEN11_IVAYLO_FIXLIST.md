@@ -270,6 +270,44 @@ may overflow (a popover inside) once settled.
   - In Livewire: run the count on the client (Alpine) from the old value to the new one after the
     update — a server re-render alone would just swap it.
 
+## 13. Insights button — a quiet chip that fills when open  · Alex, 2026-12-15
+
+| | Before | Now |
+|---|---|---|
+| Closed | outlined grey button, glyph and chevron in one grey | dark chip `rgba(255,255,255,.08)`, 32px high, radius 8, glyph `#8fb3ff`, label `--focal-ink` 600, chevron `--focal-ink-2` 14px |
+| Hover | border darkened | chip goes to `rgba(255,255,255,.14)` — 160ms `--ease` |
+| Open | same as closed | `--brand` fill, white label, glyph and chevron — the same language as the selected lane; chevron turns 180° over 240ms |
+
+## 14. Insights: the bars not chosen step further back  · Alex, 2026-12-15
+
+Once a bar is chosen, every other bar in that column paints `--brand-soft` (#e9f0fe), the system's lightest brand tint — no ad-hoc mix.
+Label and count stay at `--ink-4` (#697181, 4.8:1 on white): that is the lightest text the system has that still passes AA, so text does not go lighter.
+Hover still lifts any bar; the chosen bar keeps `--brand` and 600.
+
+## 15. One content band across the board  · Alex, 2026-12-15
+
+Before: Needs-attention tiles floated (`align-content: space-evenly`) and sat ~10px inside the Age mix rows at top and bottom; Value's totals ended 4px below both; the Lot lane track ended 4px above.
+Now every card's content starts and ends on one line — first row top 191.2, last row bottom 385.8 at 1280 / 1440 / 1920, on every lane, Filters open or closed. Card height unchanged (257.8).
+
+- `.attn__g { align-content: space-between; padding: 3px 0 0; }`
+- `.agerows { padding-bottom: 0; }`
+- `.focal__main { padding-bottom: 16px; }` (was 20 — now the same 16 inset as every card)
+
+Rule for the build: in a row of cards, the first and last item of each card share a top line and a bottom line. Pin the content with `space-between` and equal insets; never `space-evenly`, which moves the edges with the item count.
+
+## 16. Nested corners — the inner one is smaller  · Alex, 2026-12-15
+
+Before: card 14 with tiles 12, age rows 7, lane track 8 — the 12 against 14 read as a copy of the outer corner, and the inner radii disagreed with each other.
+Now, one rule — an inner corner is smaller than its surface's by the inset between them:
+
+| Level | Radius |
+|---|---|
+| Card (Lot, Value, Needs attention, Insights panel) | 16 |
+| Anything inside a card at the 16px inset (attention tiles, age rows, lane track, Insights button) | 8 |
+| A lane inside the track (2px inset) | 6 |
+
+Note for the build: `_aan-family.css` sets card corners through `--r-card` and wins on equal specificity; the override is `.app .bento > :is(.focal, .value, .attn), .app .ins`.
+
 ## 9. Still to write up (screenshots pending)
 
 Value without discount/invoice lines · lanes directly under the hero · "Aging > 1yr" · Mileage and
