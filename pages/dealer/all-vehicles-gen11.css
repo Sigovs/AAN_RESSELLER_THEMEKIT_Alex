@@ -4343,3 +4343,19 @@ body:has(#iebar:not([hidden])) { padding-bottom: 88px; }
 .ins__lead b { font-size: 20px; }
 .ins__bars { grid-auto-rows: 26px; }
 .ins__cols { min-height: 150px; }
+
+/* ── The board as live (Alex, Dec 15) ──────────────────────────────────────────────────────────────────
+   Value prints its figures in full ("$51,259,558", "$246,440"): the column widens 184 → 224 so the widest lane
+   (All, "$1,492,718,300" = 157px at 24px) fits its 176px measure; Needs attention gives the 40px back.
+   Lane tabs carry their counts, as live ("All 13,812 · Available 334 …"), where the Lot column has room
+   (the lanes need 416px with counts; the Lot content box is 440 at 1920, 260 at 1440); below that the count stays in the tab's title. */
+.bento { grid-template-columns: minmax(564px, 1.3fr) 224px minmax(0, 1.55fr); }
+.focal .focal__main .lanes > .lane b { margin-left: 5px; font-size: 12.5px; font-weight: 600; color: inherit; opacity: .78; }
+.focal .focal__main .lanes > .lane--on b { opacity: 1; }
+@container lot (max-width: 419.98px) { .focal .focal__main .lanes > .lane b { display: none; } }
+@container lot (min-width: 420px) { .focal .focal__main .lanes > .lane { padding: 0 6px; } .focal .focal__main .lanes > .lane b { display: inline; margin-left: 4px; } }
+/* the page line reads as live: plain 14px ink-3, not the caps label style */
+.head .head__ctx#head-ctx { margin-left: var(--s3); font-size: 14px; font-weight: 400; letter-spacing: 0; text-transform: none; color: var(--ink-3); }
+/* One board height on every lane (Dec 15): Value no longer holds the height (its totals are gone), so the row is
+   fixed at the board's height of record, 258px; the rows and tiles inside keep pinning to the shared band. */
+@media (min-width: 1280px) { .app .bento { grid-template-rows: 258px; } }

@@ -352,6 +352,28 @@ Kept by Alex's decision: the Close (×) button (item 11).
 Panel height with ten makes: 385 → 352px — the list header now shows under it at 1440×900.
 Note for the build: item 17's sentence about lead lines and All N makes is superseded by this item.
 
+## 20. The board matches live  · Alex, 2026-12-15
+
+Compared with the live board at `/inventory/277`:
+
+| Where | Live | Was in our mockup | Now |
+|---|---|---|---|
+| Page line | `Chicago Motor Cars · 334 vehicles shown · dealer #277` | `● Updated 5 min ago` | as live; the count follows the lane (0 in an empty result) |
+| Lot header | `Lot` | `Lot  6 rooftops` | `Lot` |
+| Lane tabs | count in every tab: `All 13,812 · Available 334 · Sold 13,457 · Pending 0 · Staging 21` | names only | counts shown where Lot has room (content ≥ 420px — 1920, and the stacked layout below 1280); below that the count is in the tab's title. With counts the tab padding is 6px |
+| Age mix header | `Age mix  Available` (the lane) | `Age mix  Aging report` (a link with no report behind it) | the lane name |
+| Age mix first row | `New ≤ 30d` | `≤ 30 days` | `New ≤ 30d` (Insights keeps `≤ 30 days`, as live) |
+| Value | `$51,259,558` / `$246,440` — full figures, nothing else | `$66.3M` / `$293K` + Total discount / Total invoice | full figures; totals removed. Value column 184 → 224px so the All lane's `$1,492,718,300` fits |
+| Needs attention | `Aging > 1yr` | `Aging over 1 year` | `Aging > 1yr` |
+
+Board height: Value no longer holds it, so the row is fixed at **258px** (≥ 1280) — same on all five lanes, rows and tiles on the shared band 191 → 386.
+
+Simulated, at Alex's call ("imitate"), so the lanes are never shown blank:
+- **Pending** keeps six demo cars (live: 0).
+- **Staging** drafts carry demo year / make / model on 11 of 16 — the fields a draft is started with; five old drafts stay a bare stock number; every draft keeps No price and No photos (live: 21/21). Staging's Top makes and By decade now show.
+
+Open for Bill: **Total discount / Total invoice** (his Nov 6 ask) are not on the live Value card; the data exists (`discount_price`, `invoice_price` in `products`). If they come back, the backend adds `SUM(discount_price)`, `SUM(invoice_price)` to `VehicleCounters`.
+
 ## 9. Still to write up (screenshots pending)
 
 Value without discount/invoice lines · lanes directly under the hero · "Aging > 1yr" · Mileage and

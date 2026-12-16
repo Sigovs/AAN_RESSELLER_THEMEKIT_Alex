@@ -8,7 +8,7 @@
    `dark` — the key is shared with the other Gen pages — cannot land this page in a
    half-dark state at load. Temporary; the dark-theme stage removes it. */
 try { var t = localStorage.getItem('aan-theme'); if (t === 'light' || t === 'dark') document.documentElement.setAttribute('data-theme', t); } catch (e) {}</script>
-<link rel="stylesheet" href="all-vehicles-gen11.css?v=20261215-tight">
+<link rel="stylesheet" href="all-vehicles-gen11.css?v=20261215-asl5">
 <link rel="stylesheet" href="../_aan-family.css?v=20261212-w">
 <link rel="stylesheet" href="../_aan-components.css?v=20261215-x">
 </head>
@@ -154,7 +154,7 @@ try { var t = localStorage.getItem('aan-theme'); if (t === 'light' || t === 'dar
   <!-- PAGE -->
   <div class="head">
     <h1>Vehicle Inventory</h1>
-    <span class="live">Updated 5 min ago</span>
+    <span class="head__ctx" id="head-ctx">Chicago Motor Cars · <span id="head-n">359</span> vehicles shown · dealer #277</span>
     <span class="head__sp"></span>
     <!-- Inline edit (Bill, Nov 6: "Would love to see what this feature is?" and the fields "editable from this screen so
          dealers can update them on multiple vehicles at one time ... an update button at the bottom"). The live
@@ -171,7 +171,7 @@ try { var t = localStorage.getItem('aan-theme'); if (t === 'light' || t === 'dar
       <div class="focal__main">
         <!-- Insights (new backend, Dec 15): the live Inventory Manager puts an "Insights" button at the right of the Lot card's
              head; it opens the panel below the board (#ins). "updated 5 min ago" left this line: the page head says it. -->
-        <div class="focal__h"><span class="caps">Lot</span><span class="s">6 rooftops</span><span class="focal__sp"></span><button class="insbtn" type="button" data-act="insights" aria-expanded="false" aria-controls="ins"><svg class="i"><use href="#i-chart"/></svg><span>Insights</span><svg class="i insbtn__ch"><use href="#i-chev"/></svg></button></div>
+        <div class="focal__h"><span class="caps">Lot</span><span class="focal__sp"></span><button class="insbtn" type="button" data-act="insights" aria-expanded="false" aria-controls="ins"><svg class="i"><use href="#i-chart"/></svg><span>Insights</span><svg class="i insbtn__ch"><use href="#i-chev"/></svg></button></div>
         <div class="hero"><div class="hero__n" id="scope-n">359</div><div class="hero__l"><b id="scope-l">Available</b><span class="hero__of">of 13,593 on file</span></div></div>
         <a class="soldmo" id="soldmo" href="#" hidden></a>
         <div class="focal__foot">
@@ -187,22 +187,16 @@ try { var t = localStorage.getItem('aan-theme'); if (t === 'light' || t === 'dar
         </div>
       </div>
       <div class="agemix">
-        <div class="agemix__h"><span class="caps">Age mix</span><a class="s" href="#">Aging report</a></div>
-        <div class="agerows"><button type="button" class="agerow" data-age="fresh" aria-pressed="false"><span class="agerow__l">≤ 30 days</span><span class="agerow__m"><i style="--seg:var(--age-fresh);width:56%"></i></span><b>73</b><em>20%</em></button><button type="button" class="agerow" data-age="mid" aria-pressed="false"><span class="agerow__l">31–90 days</span><span class="agerow__m"><i style="--seg:var(--age-mid-focal);width:88%"></i></span><b>115</b><em>32%</em></button><button type="button" class="agerow" data-age="late" aria-pressed="false"><span class="agerow__l">91–365 days</span><span class="agerow__m"><i style="--seg:var(--age-late);width:100%"></i></span><b>131</b><em>36%</em></button><button type="button" class="agerow" data-age="stale" aria-pressed="false"><span class="agerow__l">over 1 year</span><span class="agerow__m"><i style="--seg:var(--age-stale);width:31%"></i></span><b>40</b><em>11%</em></button></div>
+        <div class="agemix__h"><span class="caps">Age mix</span><span class="s" id="age-scope">Available</span></div>
+        <div class="agerows"><button type="button" class="agerow" data-age="fresh" aria-pressed="false"><span class="agerow__l">New ≤ 30d</span><span class="agerow__m"><i style="--seg:var(--age-fresh);width:56%"></i></span><b>73</b><em>20%</em></button><button type="button" class="agerow" data-age="mid" aria-pressed="false"><span class="agerow__l">31–90 days</span><span class="agerow__m"><i style="--seg:var(--age-mid-focal);width:88%"></i></span><b>115</b><em>32%</em></button><button type="button" class="agerow" data-age="late" aria-pressed="false"><span class="agerow__l">91–365 days</span><span class="agerow__m"><i style="--seg:var(--age-late);width:100%"></i></span><b>131</b><em>36%</em></button><button type="button" class="agerow" data-age="stale" aria-pressed="false"><span class="agerow__l">over 1 year</span><span class="agerow__m"><i style="--seg:var(--age-stale);width:31%"></i></span><b>40</b><em>11%</em></button></div>
       </div>
     </div>
 
     <div class="value">
       <div class="value__h"><span class="caps">Value</span></div>
-      <div class="kv"><div><div class="l">Asking value</div><div class="v" title="$66,311,600">$66.3M</div></div><div><div class="l">Average price</div><div class="v" title="$293,414">$293K</div></div></div>
-      <!-- Total Discount Price and Total Invoice Price (Bill, Nov 6: "should also show totals for discount price and total
-           invoice (cost) price's too"). The live Inventory Manager shows Total Price, Total Discount Price and Total Invoice
-           Price above the list. Chicago Motor Cars' live figures on Nov 16 are $0 and $0 (it fills neither field); the
-           export has only the asking value. -->
-      <dl class="value__tot" title="Live system, Chicago Motor Cars, November 16">
-        <div><dt>Total discount price</dt><dd>$0</dd></div>
-        <div><dt>Total invoice price</dt><dd>$0</dd></div>
-      </dl>
+      <div class="kv"><div><div class="l">Asking value</div><div class="v" title="$66,311,600">$66,311,600</div></div><div><div class="l">Average price</div><div class="v" title="$293,414">$293,414</div></div></div>
+      <!-- Total discount / Total invoice removed Dec 15: the live Value card shows Asking value and Average price only.
+           (Bill asked for the totals on Nov 6 — kept open in GEN11_IVAYLO_FIXLIST item 20.) -->
     </div>
 
     <section class="attn" aria-label="Needs attention">
@@ -212,7 +206,7 @@ try { var t = localStorage.getItem('aan-theme'); if (t === 'light' || t === 'dar
       <button class="ar" type="button" data-attn="no_photos"><span class="ar__n">95</span><span class="ar__b"><span class="ar__l"><span class="full">No photos</span><span class="short">No photos</span></span><span class="ar__m"><i style="--w:26%"></i></span></span><span class="ar__p">26%</span></button>
       <button class="ar ar--danger" type="button" data-attn="feed_off"><span class="ar__n">67</span><span class="ar__b"><span class="ar__l"><span class="full">Feed excluded</span><span class="short">Feed off</span></span><span class="ar__m"><i style="--w:19%"></i></span></span><span class="ar__p">19%</span></button>
       <button class="ar ar--slate" type="button" data-attn="hidden"><span class="ar__n">61</span><span class="ar__b"><span class="ar__l"><span class="full">Hidden on site</span><span class="short">Hidden</span></span><span class="ar__m"><i style="--w:17%"></i></span></span><span class="ar__p">17%</span></button>
-      <button class="ar ar--danger" type="button" data-attn="aging"><span class="ar__n">40</span><span class="ar__b"><span class="ar__l"><span class="full">Aging over 1 year</span><span class="short">Aging</span></span><span class="ar__m"><i style="--w:11%"></i></span></span><span class="ar__p">11%</span></button>
+      <button class="ar ar--danger" type="button" data-attn="aging"><span class="ar__n">40</span><span class="ar__b"><span class="ar__l"><span class="full">Aging &gt; 1yr</span><span class="short">Aging</span></span><span class="ar__m"><i style="--w:11%"></i></span></span><span class="ar__p">11%</span></button>
       <button class="ar ar--violet" type="button" data-attn="pending"><span class="ar__n">49</span><span class="ar__b"><span class="ar__l"><span class="full">Sale pending</span><span class="short">Pending</span></span><span class="ar__m"><i style="--w:14%"></i></span></span><span class="ar__p">14%</span></button>
       </div>
     </section>
@@ -277,7 +271,7 @@ try { var t = localStorage.getItem('aan-theme'); if (t === 'light' || t === 'dar
 </div>
 
 <script src="all-vehicles-gen11.data.js?v=20260930234502"></script>
-<script src="all-vehicles-gen11.js?v=20261215-live2"></script>
+<script src="all-vehicles-gen11.js?v=20261215-asl5"></script>
 <script src="../_aan-tablet.js?v=20261116-wide"></script>
 <script src="../_aan-select.js?v=20261212-sl"></script>
 </body>

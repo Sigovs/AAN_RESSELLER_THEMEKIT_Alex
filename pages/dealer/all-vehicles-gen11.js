@@ -56,9 +56,15 @@
      "0 miles" read as data); flagged No price and No photos. The age spread is
      what matters on drafts: old ones are to be completed or deleted.
      Demo stock numbers, ours. */
-  var DRAFTS = [['22104', 4], ['22187C', 11], ['22231', 19], ['22340 TP', 27], ['22415', 38], ['22468E', 52], ['22502', 74],
-    ['22577', 120], ['22613C', 160], ['22690', 210], ['22744 MS', 300], ['22801', 410], ['22856', 520], ['22910C', 640], ['22963', 790], ['23018', 900]]
-    .map(function (x, i) { return { id: 'd' + i, draft: true, s: x[0], d: x[1], vin: '', y: null, mk: '', md: '', tr: '', c: '', hx: 'transparent', mi: null, p: null, ph: 0, t: null, f: ['No price', 'No photos'] }; });
+  /* Dec 15 (Alex: "imitate"): the drafts carry demo values in the fields a draft is started with — year, make,
+     model (as entered or decoded) — so Staging's Top makes and By decade have something to show. Five old drafts stay
+     a bare stock number, as the live ones are. Price and photos stay empty on every draft (live: No price 21/21,
+     No photos 21/21). Values are simulated; no field is added. */
+  var DRAFTS = [['22104', 4, 2019, 'Porsche', '911'], ['22187C', 11, 2021, 'Ferrari', 'F8 Tributo'], ['22231', 19, 1967, 'Ford', 'Mustang'],
+    ['22340 TP', 27, 2016, 'Lamborghini', 'Huracán'], ['22415', 38, 2022, 'Porsche', 'Taycan'], ['22468E', 52, 1972, 'Chevrolet', 'Corvette'],
+    ['22502', 74, 2018, 'McLaren', '720S'], ['22577', 120, 2005, 'Ford', 'GT'], ['22613C', 160, 2020, 'Mercedes-Benz', 'G-Class'],
+    ['22690', 210, 2014, 'Ferrari', '458 Italia'], ['22744 MS', 300, 1989, 'Porsche', '930'], ['22801', 410], ['22856', 520], ['22910C', 640], ['22963', 790], ['23018', 900]]
+    .map(function (x, i) { return { id: 'd' + i, draft: true, s: x[0], d: x[1], vin: '', y: x[2] || null, mk: x[3] || '', md: x[4] || '', tr: '', c: '', hx: 'transparent', mi: null, p: null, ph: 0, t: null, f: ['No price', 'No photos'] }; });
   /* Pending (Dec 15): the new backend's Pending lane is 0 at every one of 270 dealers checked — a sale
      pending is kept today as a flag on an Available car (#1025: 94, #178: 38). The mockup still shows the
      lane populated, so it is designed, not left blank: six sample cars whose sale is pending (deposit
@@ -527,7 +533,7 @@
     var on = Object.keys(S.f).map(function (g) { var k = sel(g); return k.length ? GL[g] + ' ' + k.map(function (x) { return labelOf(g, x); }).join(' or ') : ''; }).filter(Boolean);
     if (S.q) on.unshift('“' + S.q + '”');
     var n = laneTotal(), what = on.length ? on.join(' · ') : 'these filters';
-    if (S.lane === 'Staging') return '<div class="empty empty--lane empty--filt"><b>No drafts match ' + esc(what) + '</b><span>A draft has no make, year or price until it is completed, so a filter on vehicle details never finds one. Search finds a draft by its stock number.</span><button class="btn btn--sm btn--sheet" type="button" data-act="clear-all">Show all ' + n + ' ' + (n === 1 ? 'draft' : 'drafts') + '</button></div>';
+    if (S.lane === 'Staging') return '<div class="empty empty--lane empty--filt"><b>No drafts match ' + esc(what) + '</b><span>A draft has only what was entered when it was started, and no price until it is completed — a filter finds it only by the details it already has. Search finds any draft by its stock number.</span><button class="btn btn--sm btn--sheet" type="button" data-act="clear-all">Show all ' + n + ' ' + (n === 1 ? 'draft' : 'drafts') + '</button></div>';
     return '<div class="empty empty--lane empty--filt"><b>No vehicles match ' + esc(what) + '</b><span>Nothing in ' + esc(S.lane === 'All' ? 'the inventory' : S.lane) + ' fits every filter at once. Remove one, or start again.</span><button class="btn btn--sm btn--sheet" type="button" data-act="clear-all">Clear all filters</button></div>';
   }
   function list() {
@@ -908,8 +914,8 @@
       r.classList.toggle('agerow--zero', !n);
     });
     var kv = $$('.value .kv .v'), avg = d.priced ? Math.round(d.ask / d.priced) : 0;
-    if (kv[0]) { kv[0].textContent = moneyS(d.ask); kv[0].title = d.ask ? '$' + nf(d.ask) : d.n ? 'No prices set yet' : 'No vehicles'; }
-    if (kv[1]) { kv[1].textContent = avg ? moneyS(avg) : '—'; kv[1].title = avg ? '$' + nf(avg) + ' across ' + nf(d.priced) + ' priced vehicles' : 'No priced vehicles'; }
+    if (kv[0]) { kv[0].textContent = '$' + nf(d.ask);   /* full, as the live Value card (Dec 15) */ kv[0].title = d.ask ? '$' + nf(d.ask) : d.n ? 'No prices set yet' : 'No vehicles'; }
+    if (kv[1]) { kv[1].textContent = avg ? '$' + nf(avg) : '—'; kv[1].title = avg ? '$' + nf(avg) + ' across ' + nf(d.priced) + ' priced vehicles' : 'No priced vehicles'; }
     $$('.ar[data-attn]').forEach(function (t) {
       var n = d.attn[t.dataset.attn], p = pctOf(n, d.n);
       $('.ar__n', t).textContent = boardN(n); $('.ar__n', t).title = vehN(n);
@@ -1042,7 +1048,10 @@
     var sold = l === 'Sold', ch = $('#soldmo');
     countTo($('#scope-n'), sold && !S.empty ? nf(SOLD.ytd) : S.empty && l !== 'All' ? '0' : $('[data-lane="' + l + '"] b').textContent);
     $('#scope-l').textContent = sold ? 'Sold in ' + SOLD.year : l === 'All' ? 'All on file' : l;
-    $('.hero__of').textContent = sold ? $('[data-lane="Sold"] b').textContent + ' sold all time' : l === 'All' ? 'every status, all rooftops' : l === 'Staging' ? 'drafts — details not filled in' : l === 'Pending' ? 'sale pending — deal not closed' : 'of 13,593 on file';
+    /* the page line and the Age mix scope, as live: "Chicago Motor Cars · 334 vehicles shown · dealer #277", "Age mix  Available" */
+    var hn = $('#head-n'); if (hn) hn.textContent = S.empty ? '0' : $('[data-lane="' + l + '"] b').textContent;
+    var as = $('#age-scope'); if (as) as.textContent = l;
+    $('.hero__of').textContent = sold ? $('[data-lane="Sold"] b').textContent + ' sold all time' : l === 'All' ? 'every status, all rooftops' : l === 'Staging' ? 'drafts — not completed yet' : l === 'Pending' ? 'sale pending — deal not closed' : 'of 13,593 on file';
     if (ch) {
       if (sold && !ch.innerHTML) ch.innerHTML = soldChart();
       ch.hidden = !sold; ch.title = 'Open the Sold Inventory Report';
