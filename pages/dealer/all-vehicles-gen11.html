@@ -8,7 +8,7 @@
    `dark` — the key is shared with the other Gen pages — cannot land this page in a
    half-dark state at load. Temporary; the dark-theme stage removes it. */
 try { var t = localStorage.getItem('aan-theme'); if (t === 'light' || t === 'dark') document.documentElement.setAttribute('data-theme', t); } catch (e) {}</script>
-<link rel="stylesheet" href="all-vehicles-gen11.css?v=20261215-rad4">
+<link rel="stylesheet" href="all-vehicles-gen11.css?v=20261215-pitch">
 <link rel="stylesheet" href="../_aan-family.css?v=20261212-w">
 <link rel="stylesheet" href="../_aan-components.css?v=20261215-x">
 </head>
@@ -244,7 +244,7 @@ try { var t = localStorage.getItem('aan-theme'); if (t === 'light' || t === 'dar
         <div class="facet c-sec"><button class="facet__b" type="button" data-pop="p-year"><span class="facet__k">Year</span><span class="facet__v" id="year-v">Any</span><svg class="i"><use href="#i-chev"/></svg></button>
           <div class="pop" id="p-year"><div class="pop__body"><div class="pop__row"><select class="sel" id="y1" aria-label="Year from"><option value="">From</option></select><span>–</span><select class="sel" id="y2" aria-label="Year to"><option value="">To</option></select></div><div class="pop__quick"><button class="btn btn--sheet btn--sm" type="button" data-fk="year:2020s">2020s</button><button class="btn btn--sheet btn--sm" type="button" data-fk="year:2010s">2010s</button><button class="btn btn--sheet btn--sm" type="button" data-fk="year:2000s">2000s</button><button class="btn btn--sheet btn--sm" type="button" data-fk="year:1990s">1990s</button></div></div></div></div>
         <div class="facet c-sec"><button class="facet__b" type="button" data-pop="p-price"><span class="facet__k">Price</span><span class="facet__v" id="price-v">Any</span><svg class="i"><use href="#i-chev"/></svg></button>
-          <div class="pop" id="p-price"><div class="pop__body"><div class="pop__row"><input class="fld" type="search" inputmode="numeric" placeholder="$ min" aria-label="Minimum price"><span>–</span><input class="fld" type="search" inputmode="numeric" placeholder="$ max" aria-label="Maximum price"></div><div class="pop__quick"><button class="btn btn--sheet btn--sm" type="button" data-fk="price:lt25">Under $25K</button><button class="btn btn--sheet btn--sm" type="button" data-fk="price:50-100">$50–100K</button><button class="btn btn--sheet btn--sm" type="button" data-fk="price:100-250">$100–250K</button><button class="btn btn--sheet btn--sm" type="button" data-fk="price:none">No price</button></div></div></div></div>
+          <div class="pop" id="p-price"><div class="pop__body"><div class="pop__row"><input class="fld" type="search" inputmode="numeric" placeholder="$ min" aria-label="Minimum price"><span>–</span><input class="fld" type="search" inputmode="numeric" placeholder="$ max" aria-label="Maximum price"></div><div class="pop__quick"><button class="btn btn--sheet btn--sm" type="button" data-fk="price:10-25">$10–25K</button><button class="btn btn--sheet btn--sm" type="button" data-fk="price:50-100">$50–100K</button><button class="btn btn--sheet btn--sm" type="button" data-fk="price:100+">$100K and up</button><button class="btn btn--sheet btn--sm" type="button" data-fk="price:none">No price</button></div></div></div></div>
         <button class="facet__b" type="button" data-act="filters"><svg class="i"><use href="#i-sliders"/></svg><span class="facet__v">Filters</span><span class="facet__cnt" id="fcnt" hidden>1</span></button>
       </div>
       <span class="sub__shown" id="sub-shown"></span>
@@ -277,7 +277,7 @@ try { var t = localStorage.getItem('aan-theme'); if (t === 'light' || t === 'dar
 </div>
 
 <script src="all-vehicles-gen11.data.js?v=20260930234502"></script>
-<script src="all-vehicles-gen11.js?v=20261215-x6"></script>
+<script src="all-vehicles-gen11.js?v=20261215-live"></script>
 <script src="../_aan-tablet.js?v=20261116-wide"></script>
 <script src="../_aan-select.js?v=20261212-sl"></script>
 </body>

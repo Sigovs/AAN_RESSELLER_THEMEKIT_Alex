@@ -22,7 +22,8 @@
   var G = {
     model: [['911', 'Porsche 911', 31], ['mustang', 'Ford Mustang', 26], ['huracan', 'Lamborghini Huracán', 14], ['gclass', 'Mercedes-Benz G-Class', 11], ['812', 'Ferrari 812', 9], ['cgt', 'Porsche Carrera GT', 6]],
     year: [['2020s', '2020 – 2027', 96], ['2010s', '2010 – 2019', 118], ['2000s', '2000 – 2009', 61], ['1990s', '1990 – 1999', 43], ['1980s', '1980 – 1989', 17], ['1970s', '1970 – 1979', 11], ['pre70', 'Before 1970', 13]],
-    price: [['none', 'No price', 133], ['lt25', 'Under $25K', 14], ['25-50', '$25K – 50K', 28], ['50-100', '$50K – 100K', 38], ['100-250', '$100K – 250K', 88], ['250+', '$250K and up', 58]],
+    /* the live backend's price bands, exactly (VehicleCounters, Dec 15): price > 0 and < 10k · 10–25k · 25–50k · 50–100k · >= 100k */
+    price: [['none', 'No price', 133], ['lt10', 'Under $10K', 4], ['10-25', '$10K – 25K', 10], ['25-50', '$25K – 50K', 28], ['50-100', '$50K – 100K', 38], ['100+', '$100K and up', 146]],
     mile: [['lt1k', 'Under 1,000 mi', 58], ['1-10k', '1,000 – 10,000 mi', 97], ['10-50k', '10,000 – 50,000 mi', 104], ['50-100k', '50,000 – 100,000 mi', 49], ['100k+', 'Over 100,000 mi', 22], ['nr', 'Not recorded', 29]],
     loc: [['cmc', 'Chicago Motor Cars', 214], ['nap', 'CMC · Naperville', 52], ['kc', 'CMC · KC', 38], ['sc', 'CMC · SC', 27], ['diesel', 'CMS Diesel', 19], ['boats', 'Boats', 9]],
     type: [['used', 'Used', 331], ['new', 'New', 28]],
@@ -497,7 +498,7 @@
   function lab(d) { return d > 365 ? (d / 365).toFixed(1) + 'y' : d + 'd'; }
   function fmt(n) { return n == null ? null : '$' + nf(n); }
   function k(n) { return n >= 1e6 ? '$' + (n / 1e6).toFixed(2) + 'M' : '$' + (n >= 1e5 ? Math.round(n / 1000) : (n / 1000).toFixed(1)) + 'K'; }
-  function priceB(p) { return p == null ? 'none' : p < 25000 ? 'lt25' : p < 50000 ? '25-50' : p < 100000 ? '50-100' : p < 250000 ? '100-250' : '250+'; }
+  function priceB(p) { return !p ? 'none' : p < 10000 ? 'lt10' : p < 25000 ? '10-25' : p < 50000 ? '25-50' : p < 100000 ? '50-100' : '100+'; }
   function yearB(y) { return y >= 2020 ? '2020s' : y >= 2010 ? '2010s' : y >= 2000 ? '2000s' : y >= 1990 ? '1990s' : y >= 1980 ? '1980s' : y >= 1970 ? '1970s' : 'pre70'; }
   function sel(g) { return Object.keys(S.f[g]).filter(function (x) { return S.f[g][x]; }); }
   function nSel(groups) { return (groups || Object.keys(S.f)).reduce(function (n, g) { return n + sel(g).length; }, 0); }
@@ -956,10 +957,12 @@
   function renderIns(force) {
     var box = $('#ins'); if (!box || (box.innerHTML && !force)) return;
     var D = insData(S.lane), d = D.d, N = d.n, laneName = S.lane === 'All' ? 'All' : S.lane;
-    var head = '<header class="ins__h"><h2 id="ins-t">Insights</h2><span class="ins__m">' + esc(laneName) + ' · ' + (S.lane === 'Staging' ? nf(N) + (N === 1 ? ' draft' : ' drafts') : vehN(N)) + '</span><span class="ins__sp"></span>' +
+    var head = '<header class="ins__h"><h2 id="ins-t">Insights</h2><span class="ins__m">' + esc(laneName) + ' · ' + (S.lane === 'Staging' ? nf(N) + (N === 1 ? ' draft' : ' drafts') : vehN(N)) +
+      /* asking and average in full, as the live header "334 units · $51,259,558 asking · avg $246,440" (value_sum, avg_price) */
+      (d.ask && d.priced ? ' · $' + nf(d.ask) + ' asking · avg $' + nf(Math.round(d.ask / d.priced)) : '') + '</span><span class="ins__sp"></span>' +
       (N ? '<span class="ins__hint">Choose a bar to filter the list</span>' : '') + '<span class="demo">Demo</span><button class="ins__x" type="button" data-act="insights-close" aria-label="Close Insights">' + ic('i-x') + '</button></header>';
     var g = $('.ins__g', box); if (g) S.insH = g.getBoundingClientRect().height;
-    var top = D.make.slice(0, 6);   /* six rows, as Price and Mileage: the rows of the three bar columns line up across the panel */
+    var top = D.make.slice(0, 10);   /* top ten, as the live Top makes (Dec 15) */
     /* each column opens with what it says — one figure, one line — computed from the same counts as its bars.
        No price is not a lead: Needs attention already carries it (one fact, one place). */
     var cnt = function (rows, keys) { return rows.filter(function (x) { return keys.indexOf(x[0]) >= 0; }).reduce(function (n, x) { return n + x[2]; }, 0); };
@@ -973,7 +976,7 @@
     var LEAD = {
       make: L(top3.reduce(function (n, m) { return n + m[2]; }, 0), top3.length ? has : 0, 'are ' + top3.map(function (m) { return m[0]; }).join(', ').replace(/, ([^,]*)$/, ' or $1')),
       year: L(cnt(D.year, ['2010s', '2020s']), has, 'built in 2010 or later'),
-      price: L(cnt(D.price, ['100-250', '250+']), priced, 'of priced cars ask over $100K'),
+      price: L(cnt(D.price, ['100+']), priced, 'of priced cars ask $100K or more'),
       age: L(d.age[3], N, 'on the lot over 1 year')
     };
     var hasYr = cnt(D.year, D.year.map(function (x) { return x[0]; })) > 0;
@@ -985,7 +988,7 @@
            out where no car has a year (Staging's drafts), as live does */
         (hasYr ? '<section class="ins__c ins__c--year" aria-labelledby="ins-yr"><div class="ins__ch"><h3 id="ins-yr">Year</h3><span>by decade</span></div>' + LEAD.year + insYears(D.year) + '</section>' : '') +
         '<section class="ins__c" aria-labelledby="ins-ag"><div class="ins__ch"><h3 id="ins-ag">Lot aging</h3><span>days on the lot</span></div>' + LEAD.age + insAging(d) + '</section>' +
-        '<section class="ins__c" aria-labelledby="ins-pr"><div class="ins__ch"><h3 id="ins-pr">Price</h3><span>' + (avg ? 'avg ' + moneyS(avg) : 'no prices') + '</span></div>' + LEAD.price + insBars('price', D.price, 'none') + '</section>' +
+        '<section class="ins__c" aria-labelledby="ins-pr"><div class="ins__ch"><h3 id="ins-pr">Price</h3><span>price mix</span></div>' + LEAD.price + insBars('price', D.price, 'none') + '</section>' +
       '</div>';
   }
   function setIns(open, keep) {

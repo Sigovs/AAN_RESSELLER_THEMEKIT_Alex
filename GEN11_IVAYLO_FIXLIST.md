@@ -308,6 +308,25 @@ Now, one rule — an inner corner is smaller than its surface's by the inset bet
 
 Note for the build: `_aan-family.css` sets card corners through `--r-card` and wins on equal specificity; the override is `.app .bento > :is(.focal, .value, .attn), .app .ins`.
 
+## 17. Insights shows only what the backend returns  · Alex, 2026-12-15
+
+Checked against the live panel and the SQL in Ivaylo's DevBar (`VehicleCounters`, `/inventory/277`, Available):
+`COUNT(*)`, `fresh30 / age31_90 / age91_365 / aging365`, `no_price`, `value_sum`, `avg_price`,
+`band_10k (<10k) / band_25k (10–25k) / band_50k (25–50k) / band_100k (50–100k) / band_over (>=100k)`, `make, COUNT(*) group by make`, distinct years.
+
+| What | Live | Was in our mockup | Now |
+|---|---|---|---|
+| Header | `334 units · $51,259,558 asking · avg $246,440` | `Available · 359 vehicles` only | `Available · 359 vehicles · $66,311,600 asking · avg $293,414` — full figures, from value_sum / avg_price |
+| Price bands | no price · <$10k · $10–25k · $25–50k · $50–100k · $100k+ | Under $25K · … · $100K–250K · $250K and up — **no backend source** | the live six bands, same keys in the Price filter quick picks |
+| Price column note | — | `avg $293K` | moved to the header (one fact, one place) |
+| Top makes | top 10 | top 6 | top 10 |
+| Row pitch | rows stay at the top at one pitch | short columns stretched to the tallest | every row 32px from the top |
+
+Kept, because the backend can supply them (not invented):
+- **Lead lines** (40% / 60% / 11% / 65%) — computed from the same counts the bars use; the price lead now counts the real `band_over`.
+- **All N makes** — the make group-by returns every make; N is its length.
+- **Value → Total discount / Total invoice** (Bill, Nov 6) — `discount_price` and `invoice_price` are columns of `products`; **backend to do:** add `SUM(discount_price)` and `SUM(invoice_price)` to the `VehicleCounters` query.
+
 ## 9. Still to write up (screenshots pending)
 
 Value without discount/invoice lines · lanes directly under the hero · "Aging > 1yr" · Mileage and
