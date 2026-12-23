@@ -409,6 +409,20 @@
   .qa__t .go a:hover { text-decoration: underline; }
   .qa__empty { padding: 14px 0; font-size: 13.5px; color: var(--on-3); border-top: 1px solid var(--line-on); }
   @media (max-width: 760px) { .qa__i { grid-template-columns: minmax(0, 1fr); } .qa__all { margin-left: 0; } }
+  /* Dec 23 · the new dashboard: when each page last changed, and what changed since the Nov 23 build */
+  .a11-c__u { display: grid; gap: 4px; margin-top: 2px; padding-top: 10px; border-top: 1px solid rgba(255,255,255,.08); font-size: 14px; line-height: 1.5; color: var(--on-2); }
+  .a11-c__u b { font: 600 12px/1.2 var(--mono); letter-spacing: .06em; text-transform: uppercase; color: #7fe0ae; }
+  .a11-c__u--old b { color: var(--on-3); }
+  .lt { margin-top: 56px; }
+  .lt__l { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--line-on); }
+  .lt__l li { display: grid; grid-template-columns: 88px minmax(0, 1fr); gap: 20px; padding: 16px 0; border-bottom: 1px solid var(--line-on); font-size: 15px; line-height: 1.6; color: var(--on-2); }
+  .lt__l time { font: 600 13px/1.6 var(--mono); color: var(--on-3); white-space: nowrap; padding-top: 1px; }
+  .lt__l b { color: var(--on); font-weight: 650; }
+  .lt__l a { color: #a8c5ff; text-underline-offset: 3px; white-space: nowrap; }
+  .lt__l a:hover { color: #fff; }
+  @media (max-width: 760px) { .lt__l li { grid-template-columns: minmax(0, 1fr); gap: 4px; } }
+  /* phones: the bar's links scroll inside the bar, the page never scrolls sideways (Dec 23) */
+  @media (max-width: 760px) { .bar .wrap { gap: 12px; padding: 0 16px; } .bar nav { min-width: 0; overflow-x: auto; scrollbar-width: none; } .bar nav::-webkit-scrollbar { display: none; } .bar nav a { flex: none; } }
 </style>
 </head>
 <body>
@@ -417,6 +431,7 @@
   <span class="logo"><i>AAN</i> Control Panel · Gen 11_3</span>
   <nav>
     <a href="#gen11">Gen 11_3</a>
+    <a href="#latest">Latest changes</a>
     <a href="#questions">Questions</a>
     <a href="#new-features">New features</a>
     <a href="comments.html">Notes</a>
@@ -427,26 +442,27 @@
 <!-- ── HERO ── -->
 <div class="hero"><div class="wrap">
   <div>
-    <span class="caps">Dealer UI · AAN Employee UI · review build</span>
+    <span class="caps">Dealer UI · AAN Employee UI · updated 23 Dec</span>
     <div class="g112" role="img" aria-label="Gen 11_3"><b>11<i>_</i>3</b><span><em>Gen 11 &middot; round 3</em>after the team&rsquo;s second review</span></div>
     <h1>The control panel,<br>rebuilt as a <em>workspace</em>.</h1>
     <p>Eleven pages, dealer and employee, on one component system. Every page carries a Notes button &mdash; point at what you mean and leave a note for the team.</p>
     <div class="facts">
-      <div><b>10</b><span>pages</span></div>
-      <div><b>5</b><span>dealer UI</span></div>
+      <div><b>11</b><span>pages</span></div>
+      <div><b>6</b><span>dealer UI</span></div>
       <div><b>5</b><span>AAN employee UI</span></div>
       <div><b>1</b><span>component system</span></div>
     </div>
     <div class="cta">
       <a class="btn btn--p" href="#gen11">See the pages</a>
+      <a class="btn btn--g" href="#latest">What changed since Nov 23</a>
       <a class="btn btn--g" href="comments.html">Review notes</a>
     </div>
   </div>
   <div class="stage">
     <div class="glow"></div>
-    <img class="s3" src="dash/thumbs/my-work-queue.jpg?v=20261030" alt="">
-    <img class="s2" src="dash/thumbs/single-vehicle.jpg?v=20261030" alt="">
-    <img class="s1" src="dash/thumbs/all-vehicles.jpg?v=20261030" alt="All Vehicles · Gen 11">
+    <img class="s3" src="dash/thumbs/my-work-queue.jpg?v=20261223" alt="">
+    <img class="s2" src="dash/thumbs/single-vehicle.jpg?v=20261223" alt="">
+    <img class="s1" src="dash/thumbs/all-vehicles.jpg?v=20261223" alt="All Vehicles · Gen 11">
   </div>
 </div></div>
 
@@ -477,38 +493,43 @@
     <div class="a11-grp__h"><b>Dealer UI</b><span>what the dealership works in every day</span><span class="a11-grp__n">6 pages</span></div>
     <div class="a11-g">
       <a class="a11-c" href="pages/dealer/dealer-home-gen11.html">
-        <img class="a11-c__s" src="dash/thumbs/dealer-home.jpg?v=20261123" alt="Dealer Home — Gen 11, 1440×900" loading="lazy" width="760" height="475">
+        <img class="a11-c__s" src="dash/thumbs/dealer-home.jpg?v=20261223" alt="Dealer Home — Gen 11, 1440×900" loading="lazy" width="760" height="475">
         <span class="a11-c__b">
           <span class="a11-c__r"><span class="a11-c__t"><b>Dealer Home</b><small>Dealer &middot; Start page</small></span><span class="a11-c__go">Open page &rarr;</span></span>
           <p>Whose account this is and the three counts that ask for today on one dark board, then every tool in four groups, each in its own Gen&nbsp;11 tone.</p>
+          <span class="a11-c__u"><b>Updated 15 Dec</b>Classic / staff tags from the new backend on the title line; one neutral hover; full-width page; Gen&nbsp;11 dropdowns.</span>
         </span>
       </a>
       <a class="a11-c" href="pages/dealer/all-vehicles-gen11.html">
-        <img class="a11-c__s" src="dash/thumbs/all-vehicles.jpg?v=20261030" alt="All Vehicles — Gen 11, 1440×900" loading="lazy" width="760" height="475">
+        <img class="a11-c__s" src="dash/thumbs/all-vehicles.jpg?v=20261223" alt="All Vehicles — Gen 11, 1440×900" loading="lazy" width="760" height="475">
         <span class="a11-c__b">
           <span class="a11-c__r"><span class="a11-c__t"><b>All Vehicles</b><small>Dealer &middot; Inventory Manager</small></span><span class="a11-c__go">Open page &rarr;</span></span>
           <p>The reference implementation: a vehicle opens inside the list at a named anchor, and the columns are the dealer&rsquo;s to choose.</p>
+          <span class="a11-c__u"><b>Updated 16 Dec</b>Board and Insights now match the live new backend (#277): full counts, lane counts on the tabs, the live Insights columns. Phone layout: the boxes stack.</span>
         </span>
       </a>
       <a class="a11-c" href="pages/dealer/all-leads-gen11.html">
-        <img class="a11-c__s" src="dash/thumbs/all-leads.jpg?v=20261030" alt="All Leads — Gen 11, 1440×900" loading="lazy" width="760" height="475">
+        <img class="a11-c__s" src="dash/thumbs/all-leads.jpg?v=20261223" alt="All Leads — Gen 11, 1440×900" loading="lazy" width="760" height="475">
         <span class="a11-c__b">
           <span class="a11-c__r"><span class="a11-c__t"><b>All Leads</b><small>Dealer &middot; Lead Desk</small></span><span class="a11-c__go">Open page &rarr;</span></span>
           <p>The lead desk on the same table grammar &mdash; lanes, facets, and a lead that opens in flow at the same anchor as a vehicle.</p>
+          <span class="a11-c__u"><b>Updated 15 Dec</b>A check only on the chosen pick; applied filters sit in the Showing row so the table never jumps; 3rd-party emails and Archived as switches.</span>
         </span>
       </a>
       <a class="a11-c" href="pages/dealer/single-lead-gen11.html">
-        <img class="a11-c__s" src="dash/thumbs/single-lead.jpg?v=20261030" alt="Single Lead — Gen 11, 1440×900" loading="lazy" width="760" height="475">
+        <img class="a11-c__s" src="dash/thumbs/single-lead.jpg?v=20261223" alt="Single Lead — Gen 11, 1440×900" loading="lazy" width="760" height="475">
         <span class="a11-c__b">
           <span class="a11-c__r"><span class="a11-c__t"><b>Single Lead</b><small>Dealer &middot; Lead dossier</small></span><span class="a11-c__go">Open page &rarr;</span></span>
           <p>Five continuous sections as real anchors &mdash; Overview, Contact, Trade-in, Activity, Emails. Never tabs.</p>
+          <span class="a11-c__u"><b>Updated 15 Dec</b>Sections as straight bands; Add trade-in opens an empty form with Cancel; Write email in CKEditor&nbsp;4; vehicle fields in three rows.</span>
         </span>
       </a>
       <a class="a11-c" href="pages/dealer/single-vehicle-gen11.html">
-        <img class="a11-c__s" src="dash/thumbs/single-vehicle.jpg?v=20261030" alt="Single Vehicle — Gen 11, 1440×900" loading="lazy" width="760" height="475">
+        <img class="a11-c__s" src="dash/thumbs/single-vehicle.jpg?v=20261223" alt="Single Vehicle — Gen 11, 1440×900" loading="lazy" width="760" height="475">
         <span class="a11-c__b">
           <span class="a11-c__r"><span class="a11-c__t"><b>Single Vehicle</b><small>Dealer &middot; Vehicle editor</small></span><span class="a11-c__go">Open page &rarr;</span></span>
           <p>The production editor&rsquo;s own twelve zones on Gen&nbsp;11 surfaces, with the commit bar over the form it commits.</p>
+          <span class="a11-c__u"><b>Updated 15 Dec</b>Model Number, Body Code and Add Options back next to Location; Custom Fields as a full-width band.</span>
         </span>
       </a>
       <a class="a11-c" href="pages/dealer/dealer-login-gen11.html">
@@ -516,6 +537,7 @@
         <span class="a11-c__b">
           <span class="a11-c__r"><span class="a11-c__t"><b>Dealer Login</b><small>Dealer &middot; Front door</small></span><span class="a11-c__go">Open page &rarr;</span></span>
           <p>The only page without a platform bar: the garage on full-screen video, dimmed and grained, &ldquo;One team. One system.&rdquo; re-typing itself, and the form on a pane of glass.</p>
+          <span class="a11-c__u a11-c__u--old"><b>Updated 30 Oct</b>No change in this round.</span>
         </span>
       </a>
     </div>
@@ -525,42 +547,64 @@
     <div class="a11-grp__h"><b>AAN Employee UI</b><span>the internal side &mdash; queue, tickets, roster, billing</span><span class="a11-grp__n">5 pages</span></div>
     <div class="a11-g">
       <a class="a11-c" href="pages/staff/my-work-queue-gen11.html">
-        <img class="a11-c__s" src="dash/thumbs/my-work-queue.jpg?v=20261030" alt="My Work Queue — Gen 11, 1440×900" loading="lazy" width="760" height="475">
+        <img class="a11-c__s" src="dash/thumbs/my-work-queue.jpg?v=20261223" alt="My Work Queue — Gen 11, 1440×900" loading="lazy" width="760" height="475">
         <span class="a11-c__b">
           <span class="a11-c__r"><span class="a11-c__t"><b>My Work Queue</b><small>AAN employee &middot; Operations</small></span><span class="a11-c__go">Open page &rarr;</span></span>
           <p>Seventeen columns of live work kept dense. Nothing dropped, nothing frozen &mdash; the list scrolls, the page does not.</p>
+          <span class="a11-c__u"><b>Updated 15 Dec</b>Pending keeps its red outline as an alert; editor icons readable in dark.</span>
         </span>
       </a>
       <a class="a11-c" href="pages/staff/single-ticket-gen11.html">
-        <img class="a11-c__s" src="dash/thumbs/single-ticket.jpg?v=20261030" alt="Single Ticket — Gen 11, 1440×900" loading="lazy" width="760" height="475">
+        <img class="a11-c__s" src="dash/thumbs/single-ticket.jpg?v=20261223" alt="Single Ticket — Gen 11, 1440×900" loading="lazy" width="760" height="475">
         <span class="a11-c__b">
           <span class="a11-c__r"><span class="a11-c__t"><b>Single Ticket</b><small>AAN employee &middot; Work object</small></span><span class="a11-c__go">Open page &rarr;</span></span>
           <p>Thread, crew, todos and changelog, with the conversation carried by a real threaded composer.</p>
+          <span class="a11-c__u"><b>Updated 15 Dec</b>Sections as straight bands; Gen&nbsp;11 dropdowns and date picker.</span>
         </span>
       </a>
       <a class="a11-c" href="pages/staff/manage-dealers-gen11.html">
-        <img class="a11-c__s" src="dash/thumbs/manage-dealers.jpg?v=20261030" alt="Manage Dealers — Gen 11, 1440×900" loading="lazy" width="760" height="475">
+        <img class="a11-c__s" src="dash/thumbs/manage-dealers.jpg?v=20261223" alt="Manage Dealers — Gen 11, 1440×900" loading="lazy" width="760" height="475">
         <span class="a11-c__b">
           <span class="a11-c__r"><span class="a11-c__t"><b>Manage Dealers</b><small>AAN employee &middot; Roster</small></span><span class="a11-c__go">Open page &rarr;</span></span>
           <p>The 365-row roster at full density on the shared table treatment, grouped by one divider rather than a slab.</p>
+          <span class="a11-c__u"><b>Updated 15 Dec</b>Gen&nbsp;11 dropdowns; full-width page up to 1920.</span>
         </span>
       </a>
       <a class="a11-c" href="pages/staff/dealer-edit-gen11.html">
-        <img class="a11-c__s" src="dash/thumbs/dealer-edit.jpg?v=20261030" alt="Dealer Edit — Gen 11, 1440×900" loading="lazy" width="760" height="475">
+        <img class="a11-c__s" src="dash/thumbs/dealer-edit.jpg?v=20261223" alt="Dealer Edit — Gen 11, 1440×900" loading="lazy" width="760" height="475">
         <span class="a11-c__b">
           <span class="a11-c__r"><span class="a11-c__t"><b>Dealer Edit</b><small>AAN employee &middot; Dealer file</small></span><span class="a11-c__go">Open page &rarr;</span></span>
           <p>105 fields across seven zones, separated by chapter rhythm and hairlines instead of being wrapped in cards.</p>
+          <span class="a11-c__u"><b>Updated 15 Dec</b>Gen&nbsp;11 dropdowns and date picker; full-width page up to 1920.</span>
         </span>
       </a>
       <a class="a11-c" href="pages/staff/accounting-view-all-gen11.html">
-        <img class="a11-c__s" src="dash/thumbs/accounting-view-all.jpg?v=20261030" alt="Accounting — View All — Gen 11, 1440×900" loading="lazy" width="760" height="475">
+        <img class="a11-c__s" src="dash/thumbs/accounting-view-all.jpg?v=20261223" alt="Accounting — View All — Gen 11, 1440×900" loading="lazy" width="760" height="475">
         <span class="a11-c__b">
           <span class="a11-c__r"><span class="a11-c__t"><b>Accounting &mdash; View All</b><small>AAN employee &middot; Billing</small></span><span class="a11-c__go">Open page &rarr;</span></span>
           <p>Money, so the figures are tabular and the totals are unmistakable, with Past Due carrying its own honest note.</p>
+          <span class="a11-c__u"><b>Updated 15 Dec</b>Gen&nbsp;11 dropdowns and date picker; full-width page up to 1920.</span>
         </span>
       </a>
     </div>
   </div>
+
+  <!-- Latest changes (Dec 23): everything committed since the Nov 23 build, newest first. -->
+  <section class="lt" id="latest" aria-labelledby="lt-t">
+    <div class="sec-h">
+      <span class="caps">Since the Nov 23 build</span>
+      <h2 id="lt-t">Latest changes</h2>
+      <p>Newest first. Every page except Dealer Login has changed since the last build.</p>
+    </div>
+    <ol class="lt__l">
+      <li><time datetime="2026-12-16">16 Dec</time><div><b>All Vehicles on a phone.</b> Below 760px the boxes stack in reading order &mdash; Lot, Age mix, Value, Needs attention, Insights, list. The list opens as cards; tapping Insights scrolls to the panel; the table header pins to the top of the screen. The page line counts what the list shows, filters and search included.</div></li>
+      <li><time datetime="2026-12-15">15 Dec</time><div><b>All Vehicles matched to the live new backend.</b> Checked against dealer #277: full counts with room reserved for 999,999; counts on the lane tabs; Age mix names its lane; Value in full figures; Needs attention says <i>Aging &gt; 1yr</i>; Insights shows only what the backend returns &mdash; top 10 makes, by decade, lot aging, the five live price bands. Pending and Staging carry simulated rows. One content band across the board, nested corners 16 / 8 / 6. <a href="https://claude.ai/artifact/KUUrH5G1tXfZXeyyaV8hXm">Developer report &rarr;</a></div></li>
+      <li><time datetime="2026-12-15">15 Dec</time><div><b>Every page: drops and windows open softly,</b> one visible Close (&times;) control everywhere, and empty results say what to do next instead of a bare &ldquo;No vehicles found&rdquo;.</div></li>
+      <li><time datetime="2026-12-12">12 Dec</time><div><b>Every page: full width and Gen&nbsp;11 controls.</b> The page fills the screen with a 16px edge up to 1920 and centres above it. One Gen&nbsp;11 dropdown replaces the system option list, and a Gen&nbsp;11 date picker handles dates and times. Sections are straight bands, not rounded cards.</div></li>
+      <li><time datetime="2026-12-12">12 Dec</time><div><b>Page by page.</b> All Leads: a check only on the chosen pick, filter chips in the Showing row, switches for 3rd-party emails and Archived. Single Lead: Add trade-in opens an empty form with Cancel; Write email in CKEditor&nbsp;4. Single Vehicle: Model Number, Body Code and Add Options back by Location. My Work: Pending keeps a red outline.</div></li>
+      <li><time datetime="2026-12-11">11 Dec</time><div><b>Dealer Home</b> shows the new backend&rsquo;s classic / staff tags on the title line.</div></li>
+    </ol>
+  </section>
 
   <!-- Questions for the team, under the pages (Alex 10-30). Read live from
        review-status.html, which ships in the same build, so the dashboard never
